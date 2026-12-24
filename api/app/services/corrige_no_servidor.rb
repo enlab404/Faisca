@@ -1,4 +1,3 @@
-require "net/http"
 # Correção que não depende do aparelho do aluno. A mesma regra existe em web/src/app/nucleo/confere.ts.
 class CorrigeNoServidor
   NUMERO = /-?\d{1,3}(?:\.\d{3})+,\d+|-?\d+(?:[.,]\d+)?/
@@ -39,8 +38,7 @@ class CorrigeNoServidor
   end
 
   def self.roda_python(codigo)
-    r = Net::HTTP.post(URI("#{Rails.configuration.x.compilador}/python"), { codigo: }.to_json, "Content-Type" => "application/json")
-    JSON.parse(r.body)["saida"]
+    Compilador.pede("python", { codigo: }, espera: 60)["saida"]
   rescue StandardError
     nil
   end

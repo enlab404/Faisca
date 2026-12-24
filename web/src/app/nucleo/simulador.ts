@@ -12,7 +12,7 @@ const hash = async (t: string) => [...new Uint8Array(await crypto.subtle.digest(
 /** Compila no servidor e guarda o binário no aparelho: o mesmo código roda de novo sem internet. */
 export async function compila(api: Api, placa: Placa, codigo: string): Promise<{ binario?: string; erros: Erro[]; info?: any; ms?: number }> {
   const cofre = 'caches' in self ? await caches.open('faisca-binarios').catch(() => null) : null, url = '/binario/' + (crypto.subtle ? await hash(placa + '\0' + codigo) : ''); if (crypto.subtle) { const g = await cofre?.match(url); if (g) return g.json(); }
-  let r = await api.post('compilar', { placa: FQBN[placa], codigo }); const ini = Date.now(); while (r.situacao === 'fila') { if (Date.now() - ini > 120000) throw Error('O compilador demorou demais. Tente de novo.'); await new Promise(k => setTimeout(k, Date.now() - ini < 3000 ? 250 : 700)); r = await api.get('compilar/' + r.tarefa); }
+  let r = await api.post('compilar', { placa: FQBN[placa], codigo }); const ini = Date.now(); while (r.situacao === 'fila') { if (Date.now() - ini > 240000) throw Error('O compilador demorou demais. Tente de novo.'); await new Promise(k => setTimeout(k, Date.now() - ini < 3000 ? 250 : 700)); r = await api.get('compilar/' + r.tarefa); }
   const d = { binario: r.binario ?? undefined, erros: r.erros ?? [], info: r.info, ms: r.ms }; if (d.binario && crypto.subtle) { await cofre?.put(url, new Response(JSON.stringify(d))).catch(() => {}); const ks = (await cofre?.keys()) ?? []; for (const k of ks.slice(0, Math.max(0, ks.length - 40))) cofre!.delete(k); } return d;
 }
 

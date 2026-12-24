@@ -6,7 +6,7 @@ class CompilacoesController < ApplicationController
     resumo = Compilacao.resumo_de(placa, codigo)
     c = Compilacao.create_or_find_by!(resumo:) { |n| n.assign_attributes(placa:, codigo:) }
     nova = c.previously_new_record?
-    parada = c.situacao == "falha" || (c.situacao == "fila" && c.updated_at < 2.minutes.ago)
+    parada = c.situacao == "falha" || (c.situacao == "fila" && c.updated_at < 5.minutes.ago)
     if nova || parada
       c.update!(situacao: "fila", updated_at: Time.current)
       CompilarJob.perform_later(c.id)

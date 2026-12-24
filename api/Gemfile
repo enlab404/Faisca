@@ -4,3 +4,6 @@ gem 'pg'
 gem 'puma'
 gem 'bcrypt'
 gem 'rack-attack'
+group :production do
+  gem 'bootsnap', require: false # liga mais rápido no servidor
+end

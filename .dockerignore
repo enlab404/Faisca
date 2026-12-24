@@ -1,0 +1,13 @@
+**/node_modules
+**/dist
+**/.angular
+**/tmp
+**/log
+.git
+.env*
+.claude
+marketing
+ferramentas
+compilador
+api/config/master.key
+api/test

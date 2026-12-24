@@ -23,6 +23,7 @@ Rails.application.routes.draw do
     post "compilar", to: "compilacoes#create"
     get "compilar/:tarefa", to: "compilacoes#show"
 
+    get "cadastro", to: "contas#cadastro"
     post "conta", to: "contas#create"
     post "entrar", to: "contas#entrar"
     delete "sair", to: "contas#sair"

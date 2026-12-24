@@ -1,1 +1,1 @@
-Rails.application.config.filter_parameters += [:quem, :senha, :senha_atual, :token, :email, :codigo]
+Rails.application.config.filter_parameters += [:quem, :convite, :senha, :senha_atual, :token, :email, :codigo]

@@ -4,12 +4,14 @@ const ESTILO = `:host{display:block;max-width:480px;margin:2vh auto;width:100%}s
 
 @Component({ selector: 'fz-recuperar', imports: [RouterLink], changeDetection: ChangeDetectionStrategy.OnPush, styles: ESTILO,
   template: `<section class="cartao"><h1>Esqueci minha senha</h1>
-    @if (pediu()) { <div class="nota ok" role="status"><p>Se a conta existir e tiver um e-mail, o link para criar a senha nova chega em alguns minutos. Ele vale por 1 hora.</p><p>Não chegou? Olhe a caixa de spam.</p></div><button type="button" class="btn" (click)="pediu.set(false)">Pedir de novo</button> }
+    @if (!temEmail()) { <p class="nota aviso">O envio de e-mails ainda não está ligado neste servidor. Fale com quem cuida do Faísca para você.</p> }
+    @else if (pediu()) { <div class="nota ok" role="status"><p>Se a conta existir e tiver um e-mail, o link para criar a senha nova chega em alguns minutos. Ele vale por 1 hora.</p><p>Não chegou? Olhe a caixa de spam.</p></div><button type="button" class="btn" (click)="pediu.set(false)">Pedir de novo</button> }
     @else { <form #f class="pilha" (submit)="$event.preventDefault(); envia(f)"><label class="campo">Nome de usuário ou e-mail<input name="quem" required maxlength="200" autocapitalize="none" autocomplete="username" spellcheck="false"><small>Se você esqueceu o nome de usuário, use o e-mail: ele vai escrito na mensagem.</small></label>
       @if (erro()) { <p class="nota erro" role="alert">{{ erro() }}</p> }<button class="btn forte" [disabled]="indo()">{{ indo() ? 'Um instante…' : 'Receber o link' }}</button></form> }
     <h2>Não tem e-mail na conta?</h2><ul><li>Se você tem menos de 18 anos, peça ao responsável que autorizou sua conta. Ele cria uma senha nova na página Família.</li><li>Nos outros casos, fale com quem cuida do Faísca para você.</li></ul><a routerLink="/entrar">Voltar para Entrar</a></section>` })
 export class Recuperar {
-  private api = inject(Api); pediu = signal(false); erro = signal(''); indo = signal(false);
+  private api = inject(Api); temEmail = signal(true); constructor() { this.api.get('cadastro').then(c => this.temEmail.set(c.email)).catch(() => {}); }
+  pediu = signal(false); erro = signal(''); indo = signal(false);
   async envia(f: HTMLFormElement) { this.indo.set(true); this.erro.set(''); try { await this.api.post('recuperar-senha', Object.fromEntries(new FormData(f))); this.pediu.set(true); } catch (e: any) { this.erro.set(e.message); } finally { this.indo.set(false); } }
 }
 

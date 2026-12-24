@@ -76,6 +76,15 @@ docker compose exec api bin/rails conteudo:importar
 
 Sem um provedor de e-mail, nada é enviado: cada mensagem vira um arquivo em `api/tmp/emails`. Para enviar de verdade, coloque no arquivo `.env` desta pasta `SMTP_SERVIDOR`, `SMTP_PORTA`, `SMTP_USUARIO`, `SMTP_SENHA`, `EMAIL_REMETENTE` e `SITE` (o endereço público, usado no link) e rode `./iniciar.sh`.
 
+## Publicar no Render
+
+O arquivo `render.yaml` descreve tudo: site e API (`Dockerfile`), compilador (`compilador/Dockerfile`) e banco. No Render: **New > Blueprint**, escolha este repositório e preencha:
+
+- `CONVITE`: o código que você passa a quem pode criar conta. Sem ele, ninguém cria conta. Para abrir a todos, crie a variável `CADASTRO` com o valor `aberto`.
+- `ADMIN_LOGIN`: o nome de usuário da sua conta. Crie uma conta de **professor** com esse nome, saia e entre de novo: ela passa a administrar os conteúdos.
+
+No plano grátis o site dorme após 15 minutos parado, um código alterado leva cerca de 1 minuto para compilar e **o banco vence em 30 dias**. Os programas originais das missões vão prontos em `conteudo/compilados.json.gz`; se mudar o código de uma missão ou o compilador, refaça com `docker compose exec -T api bin/rails conteudo:compila > conteudo/compilados.json.gz`.
+
 ## Apresentação e textos legais
 
 A página de apresentação abre em `/` para quem ainda não tem progresso, e sempre em `/apresentacao`. Os rascunhos ficam em `/privacidade` e `/termos`; veja [JURIDICO.md](JURIDICO.md) antes de publicar.

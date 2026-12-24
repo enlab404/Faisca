@@ -5,9 +5,11 @@ require 'json'
 require 'tmpdir'
 require 'open3'
 require 'fileutils'
+require 'openssl'
 
 LIMITE = 64 * 1024
-TEMPO = 40
+TEMPO = (ENV['TEMPO'] || 40).to_i
+CHAVE = ENV['CHAVE'].to_s # quando o serviço fica exposto na internet, só a API sabe a chave
 VAGAS = SizedQueue.new((ENV['VAGAS'] || 3).to_i)
 CABECALHOS_UNO = %w[Arduino.h Servo.h LiquidCrystal.h DHT.h EEPROM.h Wire.h SPI.h IRremote.hpp IRremote.h SoftwareSerial.h
                     math.h stdlib.h string.h stdio.h stdint.h ctype.h avr/io.h avr/interrupt.h avr/pgmspace.h avr/sleep.h avr/wdt.h util/delay.h].freeze
@@ -73,7 +75,7 @@ end
 
 def roda(cmd, pasta, env = {})
   saida = +''
-  Open3.popen2e({ 'HOME' => pasta, 'TMPDIR' => pasta }.merge(env), *cmd, chdir: pasta, pgroup: true) do |i, o, t|
+  Open3.popen2e({ 'CHAVE' => nil, 'HOME' => pasta, 'TMPDIR' => pasta }.merge(env), *cmd, chdir: pasta, pgroup: true) do |i, o, t|
     i.close
     leitor = Thread.new { saida << o.readpartial(65_536) while saida.bytesize < 400_000 rescue nil }
     unless t.join(TEMPO)
@@ -89,7 +91,7 @@ def compila_uno(codigo, pasta)
   FileUtils.mkdir_p("#{pasta}/sketch")
   File.write("#{pasta}/sketch/sketch.ino", codigo)
   ok, saida = roda(['arduino-cli', 'compile', '--no-color', '-b', 'arduino:avr:uno', '--warnings', 'none', '--build-path', "#{pasta}/saida", "#{pasta}/sketch"],
-                   pasta, 'ARDUINO_BUILD_CACHE_PATH' => '/tmp/cache-arduino', 'ARDUINO_DIRECTORIES_DOWNLOADS' => '/tmp/baixados', 'HOME' => '/tmp')
+                   pasta, 'ARDUINO_BUILD_CACHE_PATH' => ENV['CACHE_ARDUINO'] || '/tmp/cache-arduino', 'ARDUINO_DIRECTORIES_DOWNLOADS' => '/tmp/baixados', 'HOME' => '/tmp')
   return { ok: false, erros: erros_de(saida) } unless ok
   { ok: true, binario: File.read("#{pasta}/saida/sketch.ino.hex"), info: { programa: saida[/uses (\d+) bytes/, 1].to_i, memoria: saida[/use (\d+) bytes/, 1].to_i } }
 end
@@ -142,9 +144,15 @@ end
 
 if $PROGRAM_NAME == __FILE__
   Thread.new { compila('placa' => 'arduino:avr:uno', 'codigo' => "void setup(){}\nvoid loop(){}") } # aquece o cache do núcleo
-  s = WEBrick::HTTPServer.new(Port: 7070, AccessLog: [], Logger: WEBrick::Log.new($stderr, WEBrick::Log::WARN))
+  s = WEBrick::HTTPServer.new(Port: (ENV['PORT'] || 7070).to_i, AccessLog: [], Logger: WEBrick::Log.new($stderr, WEBrick::Log::WARN))
   s.mount_proc('/saude') { |_, r| r.body = 'ok' }
+  livre = lambda do |q, r|
+    next true if CHAVE.empty? || OpenSSL.secure_compare(q['X-Chave'].to_s, CHAVE)
+    r.status = 403
+    false
+  end
   s.mount_proc('/compilar') do |q, r|
+    next unless livre[q, r]
     t = Time.now
     res = begin
       compila(JSON.parse(q.body))
@@ -157,12 +165,13 @@ if $PROGRAM_NAME == __FILE__
   end
   # Só para o modo prova: roda Python puro, com pouco tempo e memória, na mesma caixa sem rede.
   s.mount_proc('/python') do |q, r|
+    next unless livre[q, r]
     codigo = JSON.parse(q.body)['codigo'].to_s
     VAGAS << 1
     begin
       saida = Dir.mktmpdir('py') do |d|
         File.write("#{d}/a.py", codigo)
-        _, t = roda(['bash', '-c', 'ulimit -t 8 -v 600000 -f 2000; exec python3 -I a.py'], d)
+        _, t = roda(['bash', '-c', 'ulimit -t 8 -v 600000 -f 2000; exec /usr/local/bin/semrede python3 -I a.py'], d)
         t
       end
       r['Content-Type'] = 'application/json'

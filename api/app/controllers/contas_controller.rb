@@ -1,7 +1,11 @@
 class ContasController < ApplicationController
-  before_action :exige_conta, except: %i[create entrar]
+  before_action :exige_conta, except: %i[create entrar cadastro]
+
+  # O que a tela de entrada precisa saber deste servidor.
+  def cadastro = render(json: { convite: Cadastro.por_convite?, email: Rails.configuration.x.envia_email })
 
   def create
+    return render(json: { erro: "Código de convite não confere. Peça a quem cuida do Faísca." }, status: :forbidden) unless Cadastro.aceita?(params[:convite])
     d = params.permit(:apelido, :login, :senha, :papel, :faixa_etaria, :email)
     papel = Usuario::PAPEIS.include?(d[:papel]) ? d[:papel] : "aluno"
     faixa = papel == "aluno" ? d[:faixa_etaria] : "adulto"
@@ -18,6 +22,7 @@ class ContasController < ApplicationController
     # Compara mesmo sem usuário, para o tempo de resposta não revelar quem existe.
     ok = u ? u.authenticate(params[:senha].to_s) : BCrypt::Password.create("x", cost: 12) && false
     return render(json: { erro: "Usuário ou senha não conferem." }, status: :unauthorized) unless ok
+    u.update!(administrador: true) if u.professor? && !u.administrador && ENV["ADMIN_LOGIN"].present? && u.login == ENV["ADMIN_LOGIN"].strip.downcase
     render json: { token: Sessao.abre(u), usuario: u.publico }
   end
 
