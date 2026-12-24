@@ -1,0 +1,12 @@
+node_modules/
+web/dist/
+web/.angular/
+api/log/*
+api/tmp/*
+.env
+.DS_Store
+conteudo/.saidas_*.json
+api/config/master.key
+.env.*
+*.sql
+*.sql.gz

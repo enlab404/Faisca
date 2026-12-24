@@ -1,0 +1,593 @@
+# Orientação a objetos, parte 1 (Python). Lido por conteudo:importar.
+# teoria e como: parágrafos separados por linha vazia. alternativas: a primeira é a certa (o site embaralha).
+trilha: python
+titulo: "Orientação a objetos: os pilares"
+texto: "Classe, objeto, abstração, encapsulamento, herança e polimorfismo: o que cada palavra quer dizer, com um programa curto para cada ideia."
+missoes:
+- id: O01
+  titulo: Três jeitos de pensar
+  tema: paradigmas
+  campos:
+    Palavras novas: "Paradigma: um jeito de organizar o programa. Estado: os valores que ele guarda enquanto roda."
+    Outros paradigmas: "Declarativo: você diz o que quer e o sistema decide como, igual a uma consulta SQL. Orientado a eventos: o código espera algo acontecer, igual a uma página web."
+  teoria: |
+    Paradigma é um jeito de organizar o pensamento antes de escrever código. O mesmo problema pode ser resolvido de várias formas, e nenhuma ganha sempre.
+
+    No procedural, o programa é uma lista de passos que muda variáveis. No funcional, funções transformam valores e evitam mudar o que já existe. Na orientação a objetos, dados e ações que andam juntos moram no mesmo lugar: o objeto.
+
+    Objetos ajudam mais quando há muitas coisas parecidas, cada uma com seus dados, e regras que precisam ser respeitadas. Para um cálculo de três linhas, uma função basta. Python e C++ aceitam misturar os três.
+  codigo: |
+    # O01 - Três jeitos de pensar
+    from functools import reduce
+
+    compras = [("lanche", 1250), ("caderno", 1890), ("ônibus", 450)]
+
+    # 1. Procedural: passos que mudam uma variável
+    total = 0
+    for nome, centavos in compras:
+        total += centavos
+    print("Procedural:", total)
+
+    # 2. Funcional: transforma a lista em um valor, sem mudar nada
+    print("Funcional:", reduce(lambda soma, c: soma + c[1], compras, 0))
+
+    # 3. Objetos: os gastos e as ações sobre eles ficam juntos
+    class Carteira:
+        def __init__(self):
+            self.gastos = []
+
+        def gasta(self, nome, centavos):
+            self.gastos.append((nome, centavos))
+
+        def total(self):
+            return sum(c for _, c in self.gastos)
+
+    carteira = Carteira()
+    for nome, centavos in compras:
+        carteira.gasta(nome, centavos)
+    print("Objetos:", carteira.total())
+  como: |
+    Os três chegam a 3590. A diferença aparece quando o programa cresce: a carteira sabe somar os próprios gastos, então quem usa não precisa conhecer a lista por dentro.
+  desafio: Use a carteira para gastar mais 800 centavos em um livro e mostre o novo total.
+  criterio: aparece 4390.
+  numeros: [4390]
+  solucao: |
+    carteira.gasta("livro", 800)
+    print("Novo total:", carteira.total())
+  pergunta: O que caracteriza a orientação a objetos?
+  alternativas:
+  - Dados e as ações sobre eles ficam juntos no objeto
+  - O programa não usa funções
+  - O programa sempre fica mais curto
+  porque: O objeto reúne estado e comportamento. O código pode até ficar maior, mas cada regra tem um lugar certo.
+
+- id: O02
+  titulo: Classe e objeto
+  tema: classe, objeto, atributo e método
+  campos:
+    Palavras novas: "Classe: o molde. Objeto ou instância: o que sai do molde. Atributo: dado do objeto. Método: ação do objeto. Construtor: prepara o objeto quando ele nasce."
+  teoria: |
+    A classe é o molde e o objeto é a peça que sai dele. De um molde Robo saem quantos robôs você quiser, cada um com seu nome e sua bateria.
+
+    O método __init__ prepara o objeto novo. O primeiro parâmetro, self, é o próprio objeto: em a.anda(10), o Python chama anda com self valendo a.
+
+    Uma variável não guarda o objeto dentro dela; ela aponta para ele. Por isso c = a não cria outro robô: são dois nomes para o mesmo. O operador is responde se é o mesmo objeto; o == responde se são considerados iguais.
+  codigo: |
+    # O02 - Classe e objeto
+    class Robo:
+        def __init__(self, nome, bateria=100):
+            self.nome = nome          # atributos: um conjunto para cada robô
+            self.bateria = bateria
+
+        def anda(self, metros):       # método
+            self.bateria -= metros * 2
+            print(f"{self.nome} andou {metros} m, bateria {self.bateria}%")
+
+    a = Robo("Bit")
+    b = Robo("Pixel", 60)
+    a.anda(10)
+    b.anda(5)
+
+    c = a                             # outro nome para o mesmo robô
+    c.anda(5)
+    print("c e a são o mesmo?", c is a)
+    print("Bateria de a:", a.bateria)
+    print("Tipo de b:", type(b).__name__)
+  como: |
+    Andar com a não gasta a bateria de b, porque cada objeto tem os seus atributos. Já andar com c gasta a de a: os dois nomes apontam para o mesmo robô.
+  desafio: Crie um robô chamado Faro com 40 de bateria e faça ele andar 15 metros.
+  criterio: Faro termina com 10% de bateria.
+  numeros: [10]
+  palavras: [Faro]
+  solucao: |
+    faro = Robo("Faro", 40)
+    faro.anda(15)
+  pergunta: "Depois de c = a, quantos robôs existem?"
+  alternativas:
+  - O mesmo robô, agora com dois nomes
+  - Dois robôs iguais e separados
+  - Nenhum, porque a foi apagado
+  porque: A atribuição copia a referência, não o objeto. Para ter outro robô é preciso criar outro.
+
+- id: O03
+  titulo: Da classe ou do objeto?
+  tema: atributos e métodos de classe
+  campos:
+    Palavras novas: "Atributo de classe: um só, compartilhado. @classmethod: recebe a classe. @staticmethod: não recebe nem o objeto nem a classe."
+  teoria: |
+    Alguns dados são de cada objeto, como o saldo. Outros são da classe inteira, como o nome do banco ou quantas contas já foram abertas.
+
+    Um método comum recebe o objeto em self. Um método de classe recebe a própria classe em cls e serve muito para criar objetos de outro jeito, a partir de um texto por exemplo. Um método estático não recebe nenhum dos dois: é uma função ajudante guardada ali porque combina com o assunto.
+
+    Atenção: escrever ana.banco = "Outro" não muda a classe. Isso cria um atributo só da Ana, que passa a esconder o da classe.
+  codigo: |
+    # O03 - Da classe ou do objeto?
+    class Conta:
+        banco = "Banco Faísca"        # da classe
+        abertas = 0
+
+        def __init__(self, dono, centavos=0):
+            self.dono = dono          # do objeto
+            self.centavos = centavos
+            Conta.abertas += 1
+
+        @classmethod
+        def do_texto(cls, texto):
+            dono, reais = texto.split(";")
+            return cls(dono, cls.em_centavos(reais))
+
+        @staticmethod
+        def em_centavos(reais):
+            return round(float(reais.replace(",", ".")) * 100)
+
+    ana = Conta("Ana", 500)
+    leo = Conta.do_texto("Leo;12,50")
+    print(leo.dono, leo.centavos)
+    print("Contas abertas:", Conta.abertas)
+
+    ana.banco = "Outro banco"         # só esconde o da classe
+    print(ana.banco, "|", leo.banco, "|", Conta.banco)
+  como: |
+    do_texto chama cls(...), que passa pelo mesmo __init__ de sempre, então a contagem continua certa. Use Conta.abertas, e não self.abertas, para somar na classe.
+  desafio: "Abra uma conta a partir do texto Bia;30,75. Mostre os centavos dela e quantas contas foram abertas."
+  criterio: aparecem 3075 e 3.
+  numeros: [3075, 3]
+  solucao: |
+    bia = Conta.do_texto("Bia;30,75")
+    print(bia.centavos, Conta.abertas)
+  pergunta: Qual método combina com criar um objeto a partir de um texto?
+  alternativas:
+  - "Um @classmethod, que recebe a classe e devolve um objeto novo"
+  - "Um @staticmethod, que recebe o self"
+  - Um método comum, chamado em um objeto que ainda não existe
+  porque: O método de classe funciona antes de existir qualquer objeto e, por receber cls, também cria objetos das classes filhas.
+
+- id: O04
+  titulo: Abstração, o botão da máquina
+  tema: abstração
+  campos:
+    Pilar: "Abstração: mostrar o essencial e esconder o detalhe."
+    No mundo real: "Você aperta o botão do elevador sem saber como o motor funciona."
+  teoria: |
+    Abstrair é escolher o que importa. Quem compra um suco precisa de um botão e do troco; não precisa saber como a máquina conta as moedas.
+
+    Em um bom objeto, os métodos de fora são poucos e têm nome de intenção: compra, abre, deposita. Os passos internos ficam em métodos ajudantes. Em Python, um sublinhado no começo do nome avisa: isto é detalhe interno, não use de fora.
+
+    A vantagem aparece na mudança. Se a máquina ganhar outro jeito de calcular o troco, quem só usa compra não percebe.
+  codigo: |
+    # O04 - Abstração, o botão da máquina
+    class Maquina:
+        def __init__(self):
+            self._precos = {"suco": 650, "biscoito": 425}
+            self._estoque = {"suco": 2, "biscoito": 1}
+
+        def compra(self, item, pago):           # o botão
+            if not self._tem(item):
+                return "em falta"
+            if pago < self._precos[item]:
+                return "falta dinheiro"
+            self._estoque[item] -= 1
+            return self._moedas(pago - self._precos[item])
+
+        def _tem(self, item):                   # daqui para baixo, detalhes
+            return self._estoque.get(item, 0) > 0
+
+        def _moedas(self, troco):
+            moedas = []
+            for m in (200, 100, 50, 25, 10, 5):
+                while troco >= m:
+                    moedas.append(m)
+                    troco -= m
+            return moedas
+
+    m = Maquina()
+    print("Biscoito com 500:", m.compra("biscoito", 500))
+    print("Outro biscoito:", m.compra("biscoito", 500))
+    print("Suco com 600:", m.compra("suco", 600))
+  como: |
+    Quem usa conhece um método só. Estoque, preço e troco são resolvidos lá dentro, na ordem certa, e ninguém consegue levar o produto sem baixar o estoque.
+  desafio: Compre um suco pagando 1000 centavos e mostre o troco.
+  criterio: o troco são as moedas 200, 100 e 50.
+  numeros: [200, 100, 50]
+  solucao: |
+    print("Suco com 1000:", m.compra("suco", 1000))
+  pergunta: Qual é a ideia da abstração?
+  alternativas:
+  - Oferecer o essencial e deixar os detalhes por dentro
+  - Escrever o programa sem nenhum comentário
+  - Repetir o código em todos os lugares que usam o objeto
+  porque: Quem usa lida com a intenção, e o detalhe pode mudar sem quebrar o resto.
+
+- id: O05
+  titulo: Encapsulamento, o cofre das regras
+  tema: encapsulamento
+  campos:
+    Pilar: "Encapsulamento: o objeto protege os próprios dados."
+    Público, protegido e privado: "Python combina por nome: nome é público, _nome é interno, __nome tem o nome trocado pela linguagem. C++ e Java têm as palavras public, protected e private, cobradas pelo compilador."
+  teoria: |
+    Se qualquer parte do programa puder escrever saldo = -500, nenhuma regra está garantida. Encapsular é fazer toda mudança passar por um método que confere antes.
+
+    Abstração e encapsulamento são parecidos, mas não iguais. Abstração decide o que mostrar. Encapsulamento protege o que está dentro.
+
+    @property faz um método parecer um atributo: você lê conta.saldo, mas quem responde é uma função. Com @limite.setter, até o sinal de igual passa pela conferência. Os dois sublinhados não são um cadeado de verdade: o Python troca o nome para _Conta__centavos, o que evita acidentes, não ataques.
+  codigo: |
+    # O05 - Encapsulamento, o cofre das regras
+    class Conta:
+        def __init__(self, dono):
+            self.dono = dono
+            self.__centavos = 0
+            self.__limite = 0
+
+        def deposita(self, centavos):
+            if centavos <= 0:
+                raise ValueError("depósito precisa ser positivo")
+            self.__centavos += centavos
+
+        @property
+        def saldo(self):                  # só leitura
+            return self.__centavos / 100
+
+        @property
+        def limite(self):
+            return self.__limite
+
+        @limite.setter
+        def limite(self, valor):          # leitura e escrita, com regra
+            if valor < 0:
+                raise ValueError("limite não pode ser negativo")
+            self.__limite = valor
+
+    c = Conta("Ana")
+    c.deposita(1000)
+    c.limite = 200
+    print("Saldo:", c.saldo, "Limite:", c.limite)
+    try:
+        c.saldo = 1000000
+    except AttributeError:
+        print("Recusado: saldo é só leitura")
+    try:
+        c.deposita(-5)
+    except ValueError as erro:
+        print("Recusado:", erro)
+  como: |
+    c.limite = 200 parece uma atribuição comum, mas chama o método marcado com setter. Como saldo não tem setter, o Python recusa a escrita.
+  desafio: Deposite mais 2550 centavos e mostre o saldo. Depois tente pôr o limite em -50 e mostre a mensagem do erro.
+  criterio: aparecem o saldo 35.5 e o aviso de que o limite não pode ser negativo.
+  numeros: [35.5]
+  palavras: [negativo]
+  solucao: |
+    c.deposita(2550)
+    print("Novo saldo:", c.saldo)
+    try:
+        c.limite = -50
+    except ValueError as erro:
+        print("Recusado:", erro)
+  pergunta: Por que não deixar o saldo aberto para qualquer um escrever?
+  alternativas:
+  - Porque a mudança escaparia das regras da conta
+  - Porque o Python não aceita números em atributos
+  - Porque o programa ficaria mais lento
+  porque: Passando sempre pelo método, a regra vale para todo o programa e fica escrita uma vez só.
+
+- id: O06
+  titulo: Herança, aproveitar o que já existe
+  tema: herança
+  campos:
+    Pilar: "Herança: a classe filha recebe o que a mãe tem e acrescenta o seu."
+    Teste do “é um”: "Aspirador é um robô? Sim, herança combina. Carro é um motor? Não: carro tem um motor."
+  teoria: |
+    Quando duas classes repetem quase tudo, a parte comum pode subir para uma classe mãe. A filha herda atributos e métodos, acrescenta o que é só dela e pode trocar o que precisar.
+
+    super() chama a versão da mãe. No __init__ da filha isso é importante: é a mãe quem prepara a parte dela.
+
+    Herança é um laço forte: mexer na mãe mexe em todas as filhas. Só use quando a frase “é um” for verdadeira. Se a frase certa for “tem um”, a resposta é composição, que aparece no próximo módulo.
+  codigo: |
+    # O06 - Herança, aproveitar o que já existe
+    class Robo:
+        def __init__(self, nome):
+            self.nome = nome
+            self.bateria = 100
+
+        def trabalha(self, minutos):
+            self.bateria -= minutos
+
+        def estado(self):
+            return f"{self.nome}: {self.bateria}%"
+
+    class Aspirador(Robo):
+        def __init__(self, nome, litros):
+            super().__init__(nome)            # a mãe prepara a parte dela
+            self.litros = litros
+
+        def estado(self):                     # sobrescreve e aproveita
+            return super().estado() + f", cabe {self.litros} L"
+
+    class Garcom(Robo):
+        def serve(self, mesa):                # acrescenta
+            self.trabalha(5)
+            return f"{self.nome} serviu a mesa {mesa}"
+
+    limpo = Aspirador("Limpo", 3)
+    limpo.trabalha(20)
+    print(limpo.estado())
+    prato = Garcom("Prato")
+    print(prato.serve(7))
+    print(prato.estado())
+    print("Aspirador é um Robo?", isinstance(limpo, Robo))
+    print("Garcom é um Aspirador?", isinstance(prato, Aspirador))
+  como: |
+    Garcom não tem __init__ nem estado, então usa os da mãe. Aspirador troca os dois, mas chama super() para não repetir o que Robo já faz.
+  desafio: "Crie a classe Vigia, filha de Robo, com o método ronda(voltas), que gasta 8 minutos por volta. Faça o vigia Rex dar 4 voltas e mostre o estado."
+  criterio: "aparece Rex: 68%."
+  numeros: [68]
+  palavras: [Rex]
+  solucao: |
+    class Vigia(Robo):
+        def ronda(self, voltas):
+            self.trabalha(8 * voltas)
+
+    rex = Vigia("Rex")
+    rex.ronda(4)
+    print(rex.estado())
+  pergunta: O que super().__init__(nome) faz?
+  alternativas:
+  - Executa o construtor da classe mãe neste mesmo objeto
+  - Cria um segundo robô, separado
+  - Apaga o que foi herdado
+  porque: O objeto é um só. A mãe prepara os atributos dela e a filha completa.
+
+- id: O07
+  titulo: Classe abstrata e interface
+  tema: classe abstrata e interface
+  campos:
+    Palavras novas: "Classe abstrata: não vira objeto, serve de base. Método abstrato: a filha é obrigada a escrever. Interface: só a lista do que precisa existir, sem código pronto."
+  teoria: |
+    Quanto mede a área de uma forma? Depende da forma. A classe Forma pode exigir que toda filha saiba calcular a área, mesmo sem saber como.
+
+    Isso é um contrato. Quem herda de uma classe abstrata precisa cumprir tudo o que está marcado com @abstractmethod; se esquecer, o Python nem deixa criar o objeto. É melhor descobrir na hora do que no meio do uso.
+
+    Uma classe abstrata pode ter também métodos prontos, como descreve. Quando ela só tem o contrato, sem nada pronto, costuma ser chamada de interface. Java tem a palavra interface; em Python e C++ usamos classes abstratas.
+  codigo: |
+    # O07 - Classe abstrata e interface
+    from abc import ABC, abstractmethod
+    from math import pi
+
+    class Forma(ABC):
+        @abstractmethod
+        def area(self):
+            """Cada forma calcula do seu jeito."""
+
+        def descreve(self):                   # pronto para todas
+            return f"{type(self).__name__} com área {self.area():.2f}"
+
+    class Quadrado(Forma):
+        def __init__(self, lado):
+            self.lado = lado
+
+        def area(self):
+            return self.lado ** 2
+
+    class Circulo(Forma):
+        def __init__(self, raio):
+            self.raio = raio
+
+        def area(self):
+            return pi * self.raio ** 2
+
+    for forma in (Quadrado(4), Circulo(3)):
+        print(forma.descreve())
+    try:
+        Forma()
+    except TypeError:
+        print("Forma é só o contrato, não dá para criar")
+  como: |
+    descreve foi escrito na mãe e chama self.area(), que ainda não existe ali. Quando roda, o objeto é um Quadrado ou um Circulo, e a versão dele é usada.
+  desafio: Crie a classe Triangulo, com base e altura, cumprindo o contrato. Mostre a descrição de um com base 6 e altura 5.
+  criterio: a área mostrada é 15.
+  numeros: [15]
+  solucao: |
+    class Triangulo(Forma):
+        def __init__(self, base, altura):
+            self.base = base
+            self.altura = altura
+
+        def area(self):
+            return self.base * self.altura / 2
+
+    print(Triangulo(6, 5).descreve())
+  pergunta: O que acontece se a filha não escrever um método abstrato?
+  alternativas:
+  - Não é possível criar objetos dessa filha
+  - O método devolve zero
+  - A classe mãe é apagada
+  porque: O contrato não foi cumprido, então o Python avisa com TypeError ao tentar criar o objeto.
+
+- id: O08
+  titulo: Polimorfismo dinâmico
+  tema: polimorfismo dinâmico, ou de subtipo
+  campos:
+    Pilar: "Polimorfismo: a mesma chamada, comportamentos diferentes."
+    Também chamado de: "Polimorfismo em tempo de execução, de subtipo ou de inclusão. A escolha tardia do método se chama ligação dinâmica."
+    Não confunda: "Sobrescrita (override): a filha troca um método da mãe. Sobrecarga (overload): vários métodos com o mesmo nome e parâmetros diferentes."
+  teoria: |
+    Polimorfismo quer dizer muitas formas. Você escreve p.total(100) uma vez, e cada tipo de pagamento responde do seu jeito.
+
+    É dinâmico porque a decisão acontece com o programa rodando. Na hora da chamada, o Python olha de que classe o objeto é e procura o método ali; se não achar, sobe para a mãe.
+
+    O ganho é trocar uma escada de if tipo == "cartão" por classes. Para aceitar um pagamento novo, você cria uma classe; o laço que cobra continua igual.
+  codigo: |
+    # O08 - Polimorfismo dinâmico
+    class Pagamento:
+        nome = "Pix"
+
+        def total(self, valor):
+            return valor
+
+        def recibo(self, valor):              # escrito uma vez só
+            return f"{self.nome}: R$ {self.total(valor):.2f}"
+
+    class Dinheiro(Pagamento):
+        nome = "Dinheiro"
+
+        def total(self, valor):               # sobrescrita
+            return valor * 0.95
+
+    class Cartao(Pagamento):
+        nome = "Cartão"
+
+        def total(self, valor):
+            return valor * 1.03
+
+    formas = {"1": Pagamento(), "2": Dinheiro(), "3": Cartao()}
+    for tecla in "123":
+        print(formas[tecla].recibo(100))      # mesma linha, três respostas
+  como: |
+    recibo está na mãe, mas chama self.total. Como self é o objeto de verdade, a versão da filha é usada. A tecla poderia vir de quem usa o programa: só ao rodar dá para saber qual total será chamado.
+  desafio: Crie a classe Boleto, que soma R$ 3,49 ao valor, e mostre o recibo de uma compra de 100.
+  criterio: o recibo do boleto mostra 103.49.
+  numeros: [103.49]
+  solucao: |
+    class Boleto(Pagamento):
+        nome = "Boleto"
+
+        def total(self, valor):
+            return valor + 3.49
+
+    print(Boleto().recibo(100))
+  pergunta: Por que este polimorfismo é chamado de dinâmico?
+  alternativas:
+  - Porque o método é escolhido com o programa rodando, pela classe do objeto
+  - Porque os valores mudam a cada compra
+  - Porque o compilador escolhe o método antes de o programa rodar
+  porque: A escolha é feita na hora da chamada. Quando o compilador decide antes, o polimorfismo é estático.
+
+- id: O09
+  titulo: Se faz o que preciso, serve
+  tema: duck typing e protocolos
+  campos:
+    Palavras novas: "Duck typing: importa o que o objeto sabe fazer, não de quem ele herda. Protocol: escreve essa exigência como um tipo."
+    O ditado: "Se anda como pato e grasna como pato, para mim é um pato."
+  teoria: |
+    Em Python, polimorfismo não depende de herança. Se o objeto tem o método fala, a função que chama fala funciona, seja ele um pato, um robô ou um alarme.
+
+    Isso dá liberdade, mas o erro só aparece quando a chamada acontece. Protocol ajuda: descreve o que o objeto precisa ter, e ferramentas de conferência de tipos, como o mypy, avisam antes de rodar. Ninguém precisa herdar do protocolo; basta ter os métodos.
+
+    Em C++ com métodos virtuais é diferente: o parentesco entre as classes precisa estar declarado.
+  codigo: |
+    # O09 - Se faz o que preciso, serve
+    from typing import Protocol, runtime_checkable
+
+    @runtime_checkable
+    class Falante(Protocol):
+        def fala(self) -> str: ...
+
+    class Pato:
+        def fala(self):
+            return "Quack"
+
+    class Robo:
+        def fala(self):
+            return "Bom dia, humano"
+
+    class Pedra:
+        pass
+
+    def apresenta(quem: Falante):
+        print(type(quem).__name__, "diz:", quem.fala())
+
+    for coisa in (Pato(), Robo(), Pedra()):
+        if isinstance(coisa, Falante):
+            apresenta(coisa)
+        else:
+            print(type(coisa).__name__, "não fala")
+  como: |
+    Pato e Robo não têm mãe em comum e nem citam Falante. O isinstance com runtime_checkable só confere se o método existe; não confere o que ele devolve.
+  desafio: Crie a classe Alarme, sem herdar de nada, que fala BIP BIP, e passe um alarme para apresenta.
+  criterio: aparece Alarme e BIP BIP.
+  palavras: [Alarme, BIP BIP]
+  solucao: |
+    class Alarme:
+        def fala(self):
+            return "BIP BIP"
+
+    apresenta(Alarme())
+  pergunta: O que a função apresenta exige do objeto?
+  alternativas:
+  - Que ele tenha o método fala
+  - Que ele seja filho da classe Pato
+  - Que ele tenha sido criado por último
+  porque: No duck typing vale o comportamento. O parentesco não importa.
+
+- id: O10
+  titulo: O mapa do polimorfismo
+  tema: polimorfismo estático e dinâmico
+  campos:
+    Estático: "Decidido antes de rodar, pelo compilador. Em C++: sobrecarga de funções e operadores, templates e conversões automáticas."
+    Dinâmico: "Decidido ao rodar, pela classe do objeto. Em C++: métodos virtual. Em Python: toda chamada de método."
+  teoria: |
+    Existem duas perguntas diferentes, e misturar as duas é a maior causa de confusão. A primeira é quando se decide. Se o compilador escolhe antes, é polimorfismo estático. Se a escolha acontece com o programa rodando, é dinâmico.
+
+    A segunda é de que jeito. São quatro tipos. De subtipo: a filha entra no lugar da mãe. Paramétrico: o mesmo código serve para qualquer tipo, como uma lista de qualquer coisa. Por sobrecarga: o mesmo nome tem versões diferentes conforme os tipos. Por coerção: um valor é convertido para caber, como um inteiro que vira decimal.
+
+    Python não tem polimorfismo estático de verdade, porque decide tudo ao rodar. As dicas de tipo servem para ferramentas e leitores. Por isso o polimorfismo estático fica no módulo de C++, na trilha de robótica, onde existe um compilador escolhendo.
+  codigo: |
+    # O10 - O mapa do polimorfismo
+    class Animal:
+        def som(self):
+            return "..."
+
+    class Gato(Animal):
+        def som(self):
+            return "miau"
+
+    # 1. De subtipo: Gato entra onde se espera Animal
+    print("Subtipo:", [bicho.som() for bicho in (Animal(), Gato())])
+
+    # 2. Paramétrico: o mesmo código, qualquer tipo
+    def primeiro(itens):
+        return itens[0]
+
+    print("Paramétrico:", primeiro([7, 8, 9]), primeiro("robô"))
+
+    # 3. Por sobrecarga: o + tem uma versão para cada tipo
+    print("Sobrecarga:", 2 + 3, "2" + "3", [2] + [3])
+
+    # 4. Por coerção: um tipo é convertido para caber
+    print("Coerção:", 2 + 0.5, True + True)
+  como: |
+    No item 3, o Python pergunta ao valor da esquerda como ele soma. No item 4, o inteiro 2 vira 2.0 antes da conta, e True vale 1. Nada foi convertido em "2" + "3": texto com texto se junta.
+  desafio: Escreva a função ultimo, que devolve o último item de qualquer sequência. Mostre o resultado para [3, 8, 21] e para o texto LED.
+  criterio: aparecem 21 e D.
+  numeros: [21]
+  palavras: [D]
+  solucao: |
+    def ultimo(itens):
+        return itens[-1]
+
+    print(ultimo([3, 8, 21]), ultimo("LED"))
+  pergunta: O que separa o polimorfismo estático do dinâmico?
+  alternativas:
+  - "O momento da escolha: antes de rodar ou durante a execução"
+  - A quantidade de classes do programa
+  - "O estático usa herança e o dinâmico nunca usa"
+  porque: Estático é resolvido pelo compilador; dinâmico, na hora da chamada. Subtipo com métodos virtuais é o caso dinâmico mais comum.

@@ -1,0 +1,13 @@
+default: &default
+  adapter: postgresql
+  encoding: unicode
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS", 10) %>
+  url: <%= ENV["DATABASE_URL"] %>
+
+development:
+  <<: *default
+test:
+  <<: *default
+  url: <%= ENV["DATABASE_URL"].to_s.sub(%r{/faisca\z}, "/faisca_teste") %>
+production:
+  <<: *default

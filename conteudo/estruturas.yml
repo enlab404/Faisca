@@ -1,0 +1,798 @@
+# Estruturas de dados (Python). O formato está explicado em objetos_pilares.yml.
+trilha: python
+titulo: "Estruturas de dados: filas, árvores e grafos"
+texto: "O jeito de guardar decide o que fica rápido. Pilha, fila, lista encadeada, tabela hash, árvores, heap e grafos, cada um com seu problema."
+missoes:
+- id: E11
+  titulo: Por dentro da lista
+  tema: vetor dinâmico e custo das operações
+  campos:
+    Custo na lista do Python: "Ler por posição: O(1). append: O(1) na média. insert no começo: O(n). Procurar com in: O(n)."
+    Palavras novas: "Vetor: caixas lado a lado na memória. Capacidade: quantas caixas foram reservadas."
+  teoria: |
+    Uma estrutura de dados é um jeito de guardar valores que deixa algumas operações rápidas e outras lentas. Escolher bem é metade do trabalho.
+
+    A lista do Python é um vetor: caixas vizinhas na memória. Por isso ler a posição 500 é imediato. Já colocar algo no começo obriga a empurrar todos os outros.
+
+    E quando as caixas acabam? É preciso reservar um espaço maior e copiar tudo. O truque é aumentar em proporção, por exemplo dobrando. As cópias ficam raras, e cada append custa O(1) na média. Isso se chama custo amortizado. A lista do Python cresce em proporção menor que o dobro, mas a ideia é a mesma.
+  codigo: |
+    # E11 - Por dentro da lista
+    class Vetor:
+        def __init__(self):
+            self.caixas = [None]         # começa com uma caixa
+            self.usadas = 0
+            self.copias = 0
+
+        def nova_capacidade(self):
+            return len(self.caixas) * 2
+
+        def poe(self, valor):
+            if self.usadas == len(self.caixas):       # lotou
+                maior = [None] * self.nova_capacidade()
+                for i in range(self.usadas):
+                    maior[i] = self.caixas[i]
+                    self.copias += 1
+                self.caixas = maior
+            self.caixas[self.usadas] = valor
+            self.usadas += 1
+
+    for n in (4, 16, 1000):
+        v = Vetor()
+        for i in range(n):
+            v.poe(i)
+        print(f"{n} itens: {v.copias} cópias, {len(v.caixas)} caixas")
+  como: |
+    Para 1000 itens foram 1023 cópias, cerca de uma por item. Sobraram 24 caixas vazias: a velocidade foi paga com um pouco de memória.
+  desafio: "Crie VetorLento, filho de Vetor, que aumenta só 10 caixas por vez. Mostre quantas cópias ele faz para guardar 1000 itens."
+  criterio: aparecem 49600 cópias.
+  numeros: [49600]
+  solucao: |
+    class VetorLento(Vetor):
+        def nova_capacidade(self):
+            return len(self.caixas) + 10
+
+    lento = VetorLento()
+    for i in range(1000):
+        lento.poe(i)
+    print("Lento:", lento.copias, "cópias")
+  pergunta: Por que inserir no começo de uma lista é lento?
+  alternativas:
+  - Porque todos os outros itens precisam andar uma posição
+  - Porque o Python ordena a lista de novo
+  - Porque a lista é procurada do fim para o começo
+  porque: As caixas são vizinhas. Para abrir espaço no começo, tudo é empurrado, e isso custa O(n).
+
+- id: E12
+  titulo: O último que entra sai primeiro
+  tema: pilha
+  campos:
+    Regra: "LIFO: o último a entrar é o primeiro a sair."
+    Custo: "Pôr, tirar e olhar o topo: O(1)."
+    Onde aparece: "Desfazer do editor, botão voltar do navegador e as chamadas de função."
+  teoria: |
+    Pense em uma pilha de pratos: você põe e tira só de cima. Parece uma limitação, mas é o que resolve problemas em que o mais recente vem primeiro.
+
+    Conferir parênteses é o exemplo clássico. Ao abrir, empilhe. Ao fechar, o topo precisa ser o par certo. Se no fim sobrar algo, faltou fechar. O editor de código e o próprio Python fazem essa conferência.
+
+    Em Python, uma lista já serve de pilha: append põe e pop tira do fim, os dois em O(1).
+  codigo: |
+    # E12 - O último que entra sai primeiro
+    PARES = {")": "(", "]": "[", "}": "{"}
+
+    def confere(texto):
+        pilha = []
+        for i, letra in enumerate(texto):
+            if letra in "([{":
+                pilha.append(letra)
+            elif letra in PARES:
+                if not pilha or pilha.pop() != PARES[letra]:
+                    return f"erro na posição {i}"
+        return "certo" if not pilha else f"faltou fechar {pilha[-1]}"
+
+    for texto in ("led[(a + b) * 2]", "print((1 + 2)", "x = (3]", ")"):
+        print(texto, "->", confere(texto))
+  como: |
+    A ordem das duas condições importa: com a pilha vazia, o not pilha evita chamar pop, que daria erro. É o caso do último exemplo.
+  desafio: "Na notação pós-fixa, o sinal vem depois dos números: 3 4 + vale 7. Com uma pilha, calcule 8 2 - 5 * 4 + e mostre o resultado."
+  criterio: aparece 34.
+  numeros: [34]
+  solucao: |
+    CONTAS = {"+": lambda a, b: a + b, "-": lambda a, b: a - b, "*": lambda a, b: a * b}
+
+    def calcula(texto):
+        pilha = []
+        for parte in texto.split():
+            if parte in CONTAS:
+                b, a = pilha.pop(), pilha.pop()   # o segundo sai primeiro
+                pilha.append(CONTAS[parte](a, b))
+            else:
+                pilha.append(int(parte))
+        return pilha.pop()
+
+    print("Resultado:", calcula("8 2 - 5 * 4 +"))
+  pergunta: Entraram A, B e C em uma pilha, nesta ordem. Quem sai primeiro?
+  alternativas:
+  - C
+  - A
+  - B
+  porque: O último a entrar está no topo, e só o topo pode sair.
+
+- id: E13
+  titulo: Quem chega primeiro é atendido
+  tema: fila
+  campos:
+    Regra: "FIFO: o primeiro a entrar é o primeiro a sair."
+    Custo: "Com deque, entrar no fim e sair do começo: O(1). Com lista, pop(0) é O(n)."
+    Onde aparece: "Impressora, mensagens, tarefas do sistema e dados que chegam pela serial."
+  teoria: |
+    Na fila, entra-se no fim e sai-se pelo começo. Ela guarda a ordem de chegada quando os pedidos vêm mais rápido do que dá para atender.
+
+    Usar uma lista com pop(0) funciona, mas todos os outros andam uma posição a cada saída. Para isso existe a deque, da biblioteca collections: ela é rápida nas duas pontas. O nome é lido como déque e vem de fila de duas pontas.
+
+    O sistema do computador usa uma variação, o rodízio: cada programa ganha um pouquinho de tempo e, se não terminou, volta para o fim da fila. Assim todos avançam.
+  codigo: |
+    # E13 - Quem chega primeiro é atendido
+    from collections import deque
+
+    fila = deque(["Ana", "Bia", "Caio"])
+    fila.append("Duda")
+    print("Atendida:", fila.popleft(), "| próxima:", fila[0], "| na fila:", len(fila))
+
+    # Rodízio: cada tarefa recebe 3 unidades de tempo por vez
+    tarefas = deque([("música", 4), ("vídeo", 7), ("e-mail", 2)])
+    relogio = 0
+    while tarefas:
+        nome, falta = tarefas.popleft()
+        usa = min(3, falta)
+        relogio += usa
+        if falta > usa:
+            tarefas.append((nome, falta - usa))
+        else:
+            print(f"{nome} terminou no tempo {relogio}")
+  como: |
+    O e-mail chegou por último e termina primeiro, porque é curto e ninguém pode segurar a vez. Quando a tarefa ainda não acabou, ela volta para o fim com o que falta.
+  desafio: "Batata quente: Ana, Bia, Caio, Duda e Enzo estão em roda. A batata passa por duas pessoas e a terceira sai; a contagem recomeça na seguinte. Com uma fila, descubra quem sobra."
+  criterio: sobra Duda.
+  palavras: [Duda]
+  solucao: |
+    roda = deque(["Ana", "Bia", "Caio", "Duda", "Enzo"])
+    while len(roda) > 1:
+        roda.append(roda.popleft())
+        roda.append(roda.popleft())
+        roda.popleft()                   # a terceira sai
+    print("Sobrou:", roda[0])
+  pergunta: "Por que usar deque em vez de lista para uma fila?"
+  alternativas:
+  - "Tirar do começo custa O(1) na deque e O(n) na lista"
+  - A deque ordena os itens sozinha
+  - A lista não aceita textos
+  porque: Na lista, cada saída pelo começo empurra todos os outros.
+
+- id: E14
+  titulo: O trem de vagões
+  tema: lista encadeada
+  campos:
+    Custo: "Pôr no começo: O(1). Achar o item da posição i: O(n)."
+    Palavras novas: "Nó: um valor e a ligação para o próximo. Cabeça: o primeiro nó. None: o fim."
+  teoria: |
+    Em vez de caixas vizinhas, a lista encadeada é como um trem: cada vagão só conhece o seguinte. Os vagões podem estar espalhados pela memória.
+
+    Colocar um vagão na frente é imediato, porque basta ligar o novo ao antigo primeiro. Em troca, para chegar ao décimo é preciso passar pelos nove anteriores.
+
+    Em Python você raramente escreve uma, porque lista e deque resolvem quase tudo. Vale aprender porque árvores e grafos são feitos da mesma peça: nós ligados a outros nós.
+  codigo: |
+    # E14 - O trem de vagões
+    class No:
+        def __init__(self, valor, proximo=None):
+            self.valor = valor
+            self.proximo = proximo
+
+    class Trem:
+        def __init__(self):
+            self.cabeca = None
+
+        def poe_na_frente(self, valor):
+            self.cabeca = No(valor, self.cabeca)
+
+        def tira(self, valor):
+            antes, atual = None, self.cabeca
+            while atual and atual.valor != valor:
+                antes, atual = atual, atual.proximo
+            if atual is None:
+                return False
+            if antes is None:
+                self.cabeca = atual.proximo
+            else:
+                antes.proximo = atual.proximo     # pula o vagão
+            return True
+
+        def __iter__(self):
+            no = self.cabeca
+            while no:
+                yield no.valor
+                no = no.proximo
+
+        def __str__(self):
+            return " -> ".join(self)
+
+    trem = Trem()
+    for v in ("D", "C", "X", "B", "A"):
+        trem.poe_na_frente(v)
+    print(trem)
+    print("Tirou X?", trem.tira("X"), "| Tirou Z?", trem.tira("Z"))
+    print(trem)
+  como: |
+    Para tirar um vagão, o de trás passa a apontar para o da frente dele. O primeiro é um caso especial, porque não há ninguém atrás: quem muda é a cabeça do trem.
+  desafio: Inverta o trem trocando só as ligações, sem criar vagões nem usar outra lista, e mostre o resultado.
+  criterio: "aparece D -> C -> B -> A."
+  palavras: ["D -> C -> B -> A"]
+  solucao: |
+    def inverte(trem):
+        antes, atual = None, trem.cabeca
+        while atual:
+            depois = atual.proximo       # guarda antes de perder
+            atual.proximo = antes
+            antes, atual = atual, depois
+        trem.cabeca = antes
+
+    inverte(trem)
+    print(trem)
+  pergunta: O que uma lista encadeada faz mais rápido que um vetor?
+  alternativas:
+  - Colocar um item no começo
+  - Ler o item de uma posição qualquer
+  - Gastar menos memória por item
+  porque: Basta uma ligação nova. No vetor, todos os itens seriam empurrados.
+
+- id: E15
+  titulo: Achar sem procurar
+  tema: tabela hash, dicionário e conjunto
+  campos:
+    Custo: "Pôr e achar: O(1) na média. No pior caso, com tudo no mesmo balde, O(n)."
+    Palavras novas: "Função hash: transforma a chave em número. Balde: o lugar que esse número indica. Colisão: duas chaves no mesmo balde."
+  teoria: |
+    Como o dicionário acha uma palavra entre milhões sem procurar? Ele faz uma conta com a chave, e o resultado diz em qual balde olhar. Essa conta é a função hash.
+
+    Duas chaves diferentes podem cair no mesmo balde: é a colisão. Uma saída é cada balde guardar uma listinha. Se há baldes suficientes e a conta espalha bem, cada listinha tem um ou dois itens.
+
+    dict e set do Python são tabelas hash, com outro jeito de tratar colisões. Só chaves que não mudam podem entrar: se o valor mudasse, a conta daria outro balde e ninguém acharia mais.
+  codigo: |
+    # E15 - Achar sem procurar
+    class Tabela:
+        def __init__(self, baldes=4):
+            self.baldes = [[] for _ in range(baldes)]
+
+        def _balde(self, chave):
+            conta = 0
+            for letra in chave:
+                conta = conta * 31 + ord(letra)
+            return self.baldes[conta % len(self.baldes)]
+
+        def poe(self, chave, valor):
+            balde = self._balde(chave)
+            for par in balde:
+                if par[0] == chave:      # já existe: troca
+                    par[1] = valor
+                    return
+            balde.append([chave, valor])
+
+        def pega(self, chave):
+            for k, v in self._balde(chave):
+                if k == chave:
+                    return v
+            return None
+
+    t = Tabela()
+    for nome, pino in (("led", 9), ("botao", 2), ("buzzer", 6), ("servo", 10), ("led", 13)):
+        t.poe(nome, pino)
+    print("led:", t.pega("led"), "| servo:", t.pega("servo"), "| motor:", t.pega("motor"))
+    print("Itens por balde:", [len(b) for b in t.baldes])
+  como: |
+    O segundo led trocou o valor do primeiro. Ao procurar, só um balde é aberto, e ali a chave é comparada de verdade, porque duas chaves podem dividir o balde.
+  desafio: "Em uma única passada pela lista [12, 45, 70, 55, 30], ache os dois primeiros números que somam 100. Use um conjunto para lembrar os que já passaram."
+  criterio: aparecem 45 e 55.
+  numeros: [45, 55]
+  solucao: |
+    vistos = set()
+    for n in [12, 45, 70, 55, 30]:
+        if 100 - n in vistos:
+            print("Achei:", 100 - n, "e", n)
+            break
+        vistos.add(n)
+  pergunta: O que é uma colisão em uma tabela hash?
+  alternativas:
+  - Duas chaves diferentes que caem no mesmo balde
+  - Duas chaves iguais com o mesmo valor
+  - Uma chave que não existe na tabela
+  porque: A conta pode dar o mesmo resultado para chaves diferentes. Por isso a chave é comparada dentro do balde.
+
+- id: E16
+  titulo: Pastas dentro de pastas
+  tema: árvores
+  campos:
+    Palavras novas: "Raiz: o nó do topo. Filho e pai: nós ligados. Folha: nó sem filhos. Altura: o maior caminho da raiz até uma folha."
+    Onde aparece: "Pastas do computador, página web, árvore genealógica e menus."
+  teoria: |
+    Uma árvore é feita de nós. Cada nó pode ter filhos, e cada filho tem um só pai. O topo se chama raiz, e a árvore é desenhada de cabeça para baixo.
+
+    O mais bonito é que cada filho é, ele mesmo, uma árvore menor. Por isso a recursão combina tanto: para saber o tamanho de uma pasta, some o tamanho das pastas de dentro.
+
+    Quase toda função de árvore segue a mesma receita: resolva para os filhos, junte as respostas e acrescente a parte deste nó. A folha é o caso base, e muitas vezes nem precisa de um if, porque o laço sobre nenhum filho não faz nada.
+  codigo: |
+    # E16 - Pastas dentro de pastas
+    class No:
+        def __init__(self, nome, tamanho=0, filhos=()):
+            self.nome = nome
+            self.tamanho = tamanho
+            self.filhos = list(filhos)
+
+        def total(self):
+            return self.tamanho + sum(f.total() for f in self.filhos)
+
+        def altura(self):
+            return 1 + max((f.altura() for f in self.filhos), default=-1)
+
+        def mostra(self, nivel=0):
+            print("  " * nivel + self.nome, self.total())
+            for f in self.filhos:
+                f.mostra(nivel + 1)
+
+    projeto = No("projeto", filhos=[
+        No("codigo", filhos=[No("main.py", 12), No("sensor.py", 8)]),
+        No("fotos", filhos=[No("robo.png", 300), No("placa.png", 250)]),
+        No("leia.txt", 2),
+    ])
+    projeto.mostra()
+    print("Altura:", projeto.altura())
+  como: |
+    O default=-1 cuida da folha: sem filhos, a altura dela é 1 + (-1), ou seja, zero. O recuo do desenho vem do parâmetro nivel, que cresce a cada descida.
+  desafio: Com recursão, conte as folhas da árvore e descubra o nome da maior. Mostre os dois.
+  criterio: "são 5 folhas, e a maior é robo.png."
+  numeros: [5]
+  palavras: [robo.png]
+  solucao: |
+    def folhas(no):
+        if not no.filhos:
+            return [no]
+        return [folha for f in no.filhos for folha in folhas(f)]
+
+    todas = folhas(projeto)
+    print(len(todas), "folhas, a maior é", max(todas, key=lambda f: f.tamanho).nome)
+  pergunta: Por que a recursão combina com árvores?
+  alternativas:
+  - Porque cada filho é uma árvore menor
+  - Porque árvores sempre têm dois filhos por nó
+  - Porque um laço não consegue ler atributos
+  porque: O problema se repete por dentro, no mesmo formato. É a situação ideal para a recursão.
+
+- id: E17
+  titulo: A árvore que procura
+  tema: árvore binária de busca
+  campos:
+    Regra: "Menores à esquerda, maiores à direita, em todos os nós."
+    Custo: "Procurar e inserir: O(altura). Bem distribuída, O(log n); torta, O(n)."
+  teoria: |
+    Em uma árvore binária, cada nó tem no máximo dois filhos. Na árvore de busca há uma regra: tudo o que é menor fica à esquerda, e tudo o que é maior, à direita.
+
+    Procurar vira uma sequência de perguntas: é este? É menor? Então vá para a esquerda. Cada passo descarta um lado inteiro, como na busca binária. A vantagem sobre a lista ordenada é que inserir não empurra ninguém.
+
+    O ponto fraco é a ordem de chegada. Se os valores entrarem já ordenados, cada um vai para a direita do anterior e a árvore vira um trem. Árvores balanceadas, como a rubro-negra e a AVL, se reorganizam para isso não acontecer. Bancos de dados usam uma prima delas, a árvore B.
+  codigo: |
+    # E17 - A árvore que procura
+    class No:
+        def __init__(self, valor):
+            self.valor = valor
+            self.esq = self.dir = None
+
+    def insere(no, valor):
+        if no is None:
+            return No(valor)
+        if valor < no.valor:
+            no.esq = insere(no.esq, valor)
+        elif valor > no.valor:
+            no.dir = insere(no.dir, valor)
+        return no                        # repetido: nada muda
+
+    def busca(no, valor):
+        caminho = []
+        while no:
+            caminho.append(no.valor)
+            if valor == no.valor:
+                return "achou", caminho
+            no = no.esq if valor < no.valor else no.dir
+        return "não existe", caminho
+
+    def altura(no):
+        return -1 if no is None else 1 + max(altura(no.esq), altura(no.dir))
+
+    raiz = None
+    for v in (50, 30, 70, 20, 40, 60, 80):
+        raiz = insere(raiz, v)
+    print("60:", *busca(raiz, 60))
+    print("45:", *busca(raiz, 45))
+
+    torta = None
+    for v in (20, 30, 40, 50, 60, 70, 80):
+        torta = insere(torta, v)
+    print("Altura boa:", altura(raiz), "| altura torta:", altura(torta))
+  como: |
+    As duas árvores têm os mesmos sete valores. Na primeira, bastam 3 perguntas para qualquer um; na torta, o 80 pede 7. insere devolve o nó para que o pai religue o filho.
+  desafio: "Insira 15 e 95 na primeira árvore. Depois, sem percorrer tudo, ache o menor e o maior valor andando só para um lado."
+  criterio: aparecem 15 e 95.
+  numeros: [15, 95]
+  solucao: |
+    for v in (15, 95):
+        insere(raiz, v)
+
+    def menor(no):
+        return menor(no.esq) if no.esq else no.valor
+
+    def maior(no):
+        return maior(no.dir) if no.dir else no.valor
+
+    print("Menor:", menor(raiz), "Maior:", maior(raiz))
+  pergunta: O que acontece ao inserir valores já ordenados em uma árvore de busca simples?
+  alternativas:
+  - Ela fica torta e a busca passa a custar O(n)
+  - Ela fica perfeita, com a menor altura possível
+  - Os valores repetidos são apagados
+  porque: Cada valor vai para a direita do anterior, e a árvore vira uma lista encadeada.
+
+- id: E18
+  titulo: Quatro jeitos de passear
+  tema: percursos em árvores
+  campos:
+    Em profundidade: "Pré-ordem: nó, esquerda, direita. Em ordem: esquerda, nó, direita. Pós-ordem: esquerda, direita, nó."
+    Em largura: "Andar por andar, de cima para baixo, com uma fila."
+  teoria: |
+    Percorrer é visitar todos os nós uma vez, em O(n). O que muda é a ordem, e cada ordem serve para uma coisa.
+
+    Em profundidade, você desce até o fim antes de tentar o outro lado. Em ordem devolve os valores ordenados em uma árvore de busca. Pré-ordem serve para copiar, porque o pai vem antes. Pós-ordem serve para apagar ou somar, porque os filhos vêm antes.
+
+    Em largura, você visita um andar de cada vez. A diferença por dentro é pequena e bonita: a profundidade usa uma pilha, que pode ser a da própria recursão, e a largura usa uma fila.
+  codigo: |
+    # E18 - Quatro jeitos de passear
+    from collections import deque
+
+    # cada nó é (valor, esquerda, direita)
+    arvore = (50, (30, (20, None, None), (40, None, None)),
+                  (70, (60, None, None), (80, None, None)))
+
+    def pre(no):
+        return [no[0]] + pre(no[1]) + pre(no[2]) if no else []
+
+    def em_ordem(no):
+        return em_ordem(no[1]) + [no[0]] + em_ordem(no[2]) if no else []
+
+    def pos(no):
+        return pos(no[1]) + pos(no[2]) + [no[0]] if no else []
+
+    def largura(no):
+        fila, saida = deque([no]), []
+        while fila:
+            valor, esq, dir = fila.popleft()
+            saida.append(valor)
+            fila.extend(f for f in (esq, dir) if f)
+        return saida
+
+    for passeio in (pre, em_ordem, pos, largura):
+        print(f"{passeio.__name__}: {passeio(arvore)}")
+  como: |
+    Nas três primeiras, só muda o lugar de [no[0]] na soma. Em largura, os filhos entram no fim da fila e esperam o andar atual terminar.
+  desafio: Percorra andar por andar e mostre a soma dos valores de cada andar.
+  criterio: as somas são 50, 100 e 200.
+  numeros: [50, 100, 200]
+  solucao: |
+    andar = [arvore]
+    while andar:
+        print("Soma do andar:", sum(no[0] for no in andar))
+        andar = [f for no in andar for f in no[1:] if f]
+  pergunta: Qual percurso devolve os valores em ordem crescente em uma árvore de busca?
+  alternativas:
+  - "Em ordem: esquerda, nó, direita"
+  - "Pré-ordem: nó, esquerda, direita"
+  - Em largura, andar por andar
+  porque: Primeiro saem todos os menores, depois o nó, depois os maiores, e isso vale para cada nó.
+
+- id: E19
+  titulo: A fila que respeita a urgência
+  tema: heap e fila de prioridade
+  campos:
+    Custo: "Pôr e tirar o menor: O(log n). Olhar o menor: O(1)."
+    Palavras novas: "Heap: árvore em que o pai nunca é maior que os filhos, guardada em uma lista. Os filhos da posição i ficam em 2i + 1 e 2i + 2."
+  teoria: |
+    No pronto-socorro, quem está mais grave passa na frente. Uma fila comum não serve, e ordenar a lista a cada chegada é desperdício, já que só interessa quem é o próximo.
+
+    O heap resolve com uma regra mais fraca que a ordenação: cada pai é menor ou igual aos filhos. Assim o menor de todos está sempre no topo. Ao entrar alguém, ele sobe trocando com o pai; ao sair o topo, o último assume e desce. O caminho tem o tamanho da altura, O(log n).
+
+    A biblioteca heapq faz isso em uma lista comum. A lista não fica ordenada por dentro, e está tudo bem: só a primeira posição é garantida.
+  codigo: |
+    # E19 - A fila que respeita a urgência
+    import heapq
+
+    chegada = 0
+    espera = []
+
+    def chega(nome, urgencia):
+        global chegada
+        heapq.heappush(espera, (urgencia, chegada, nome))    # 1 é o mais urgente
+        chegada += 1
+
+    chega("dor de garganta", 4)
+    chega("braço quebrado", 2)
+    chega("febre", 3)
+    chega("falta de ar", 1)
+    chega("corte fundo", 2)
+
+    print("Topo:", espera[0][2])
+    while espera:
+        urgencia, _, nome = heapq.heappop(espera)
+        print(urgencia, nome)
+  como: |
+    As tuplas são comparadas item por item: primeiro a urgência, depois a ordem de chegada. Por isso o braço quebrado passa antes do corte, que tem a mesma urgência e chegou depois.
+  desafio: "Você tem cordas de 4, 3, 2 e 6 metros. Emendar duas custa a soma dos tamanhos, e a emenda vira uma corda nova. Emende sempre as duas menores, com um heap, e mostre o custo total até sobrar uma."
+  criterio: o custo total é 29.
+  numeros: [29]
+  solucao: |
+    cordas = [4, 3, 2, 6]
+    heapq.heapify(cordas)
+    custo = 0
+    while len(cordas) > 1:
+        nova = heapq.heappop(cordas) + heapq.heappop(cordas)
+        custo += nova
+        heapq.heappush(cordas, nova)
+    print("Custo total:", custo)
+  pergunta: O que o heap garante?
+  alternativas:
+  - Que o menor valor está no topo
+  - Que a lista inteira está ordenada
+  - Que não há valores repetidos
+  porque: Só a relação entre pai e filhos é mantida. Isso basta para saber quem é o próximo e custa menos que ordenar.
+
+- id: E20
+  titulo: O caminho com menos paradas
+  tema: grafos e busca em largura
+  campos:
+    Palavras novas: "Grafo: pontos ligados por caminhos. Vértice: o ponto. Aresta: a ligação. Vizinhos: os pontos ligados diretamente."
+    Custo: "O(vértices + arestas): cada ponto e cada ligação são olhados poucas vezes."
+    Onde aparece: "Mapa de metrô, amizades, internet e jogos."
+  teoria: |
+    Uma árvore tem raiz e um caminho só entre dois nós. Um grafo é mais livre: qualquer ponto pode se ligar a qualquer outro, e podem existir voltas.
+
+    Para achar o caminho com menos paradas, use a busca em largura. Ela visita primeiro quem está a uma parada, depois quem está a duas, e assim por diante, com uma fila. Na primeira vez que chega ao destino, o caminho é o mais curto em número de paradas.
+
+    Por causa das voltas, é preciso marcar quem já foi visitado. Sem isso, o programa ficaria rodando em círculos. Aqui, o dicionário veio_de faz os dois papéis: marca a visita e lembra de onde viemos.
+  codigo: |
+    # E20 - O caminho com menos paradas
+    from collections import deque
+
+    mapa = {}
+
+    def liga(a, b):                      # vale nos dois sentidos
+        mapa.setdefault(a, []).append(b)
+        mapa.setdefault(b, []).append(a)
+
+    for a, b in (("Casa", "Praça"), ("Casa", "Escola"), ("Praça", "Mercado"),
+                 ("Mercado", "Museu"), ("Museu", "Praia"), ("Escola", "Parque")):
+        liga(a, b)
+
+    def caminho(inicio, fim):
+        fila, veio_de = deque([inicio]), {inicio: None}
+        while fila:
+            aqui = fila.popleft()
+            if aqui == fim:
+                passos = []
+                while aqui:              # volta pelo rastro
+                    passos.append(aqui)
+                    aqui = veio_de[aqui]
+                return " > ".join(reversed(passos))
+            for vizinho in mapa.get(aqui, []):
+                if vizinho not in veio_de:
+                    veio_de[vizinho] = aqui
+                    fila.append(vizinho)
+        return "sem caminho"
+
+    print(caminho("Casa", "Praia"))
+    print(caminho("Parque", "Praça"))
+    print(caminho("Casa", "Lua"))
+  como: |
+    O rastro é seguido do fim para o começo e depois invertido. Um lugar que não está no mapa nunca entra na fila, e a busca termina sem caminho.
+  desafio: Abriram uma rua entre Parque e Praia. Acrescente a ligação e mostre o novo caminho de Casa até Praia.
+  criterio: "aparece Casa > Escola > Parque > Praia."
+  palavras: ["Casa > Escola > Parque > Praia"]
+  solucao: |
+    liga("Parque", "Praia")
+    print(caminho("Casa", "Praia"))
+  pergunta: Por que é preciso marcar os lugares visitados em um grafo?
+  alternativas:
+  - Porque pode haver voltas, e a busca não terminaria
+  - Porque a fila só aceita textos
+  - Para que o caminho saia em ordem alfabética
+  porque: Diferente da árvore, um grafo pode levar de volta a um ponto já visto.
+
+- id: E21
+  titulo: Contar ilhas no mapa
+  tema: busca em profundidade
+  campos:
+    Compare: "Largura: usa fila e acha o caminho com menos paradas. Profundidade: usa pilha ou recursão e explora uma região até o fim."
+    Onde aparece: "Balde de tinta do editor de imagem, labirintos e robôs que mapeiam uma sala."
+  teoria: |
+    Um mapa quadriculado também é um grafo: cada quadradinho é um ponto, e os vizinhos são o de cima, o de baixo, o da esquerda e o da direita.
+
+    A busca em profundidade entra em um quadradinho e segue para um vizinho, depois para o vizinho dele, até não ter mais para onde ir. Então volta e tenta outro lado. No fim, visitou toda a região ligada ao ponto de partida.
+
+    Ela não promete o caminho mais curto, mas responde muito bem: o que está ligado a isto? Em regiões enormes, prefira uma pilha escrita por você, porque a recursão do Python tem limite.
+  codigo: |
+    # E21 - Contar ilhas no mapa
+    mapa = ["##..#",
+            "#...#",
+            "..#..",
+            "##..."]
+
+    def eh_terra(l, c):
+        return 0 <= l < len(mapa) and 0 <= c < len(mapa[0]) and mapa[l][c] == "#"
+
+    def explora(l, c, vistos):
+        """Marca toda a ilha que contém este ponto e devolve o tamanho."""
+        if not eh_terra(l, c) or (l, c) in vistos:
+            return 0
+        vistos.add((l, c))
+        return 1 + sum(explora(l + dl, c + dc, vistos)
+                       for dl, dc in ((-1, 0), (1, 0), (0, -1), (0, 1)))
+
+    print("Ilha do canto:", explora(0, 0, set()), "quadrados")
+    print("Ilha da direita:", explora(0, 4, set()), "quadrados")
+    print("No mar:", explora(0, 2, set()), "quadrados")
+  como: |
+    eh_terra confere as bordas antes de olhar o mapa; sem isso, a posição -1 leria o último item da lista, porque o Python aceita índice negativo. O conjunto vistos é o mesmo em todas as chamadas.
+  desafio: Conte quantas ilhas existem no mapa inteiro e descubra o tamanho da maior.
+  criterio: "são 4 ilhas, e a maior tem 3 quadrados."
+  numeros: [4, 3]
+  solucao: |
+    vistos = set()
+    tamanhos = []
+    for l in range(len(mapa)):
+        for c in range(len(mapa[0])):
+            tamanho = explora(l, c, vistos)
+            if tamanho:
+                tamanhos.append(tamanho)
+    print(len(tamanhos), "ilhas, a maior com", max(tamanhos))
+  pergunta: Qual busca usar para achar o caminho com menos paradas?
+  alternativas:
+  - Em largura, que visita por distância
+  - Em profundidade, que vai até o fim de um lado
+  - Qualquer uma, porque as duas dão sempre o mesmo caminho
+  porque: A largura chega primeiro a quem está mais perto. A profundidade pode achar antes um caminho comprido.
+
+- id: E22
+  titulo: O caminho mais rápido
+  tema: algoritmo de Dijkstra
+  campos:
+    Custo: "Com heap, cerca de O(arestas × log(vértices))."
+    Condição: "Nenhum caminho pode ter peso negativo."
+    Onde aparece: "Aplicativos de rota e redes de computadores."
+  teoria: |
+    Menos paradas nem sempre quer dizer mais rápido. Quando cada ligação tem um tempo, o grafo tem pesos, e a busca em largura não basta.
+
+    O algoritmo de Dijkstra troca a fila comum por uma fila de prioridade. Ele sempre continua pelo lugar mais próximo do início entre os que faltam. Como os tempos não são negativos, ao tirar um lugar do heap pela primeira vez, já se sabe o menor tempo até ele.
+
+    Repare que esta missão junta quase tudo: grafo no dicionário, heap para escolher o próximo e a ideia gulosa que aqui, ao contrário do troco, funciona sempre.
+  codigo: |
+    # E22 - O caminho mais rápido
+    import heapq
+
+    minutos = {
+        "Casa":  {"Banco": 5, "Feira": 1},
+        "Feira": {"Casa": 1, "Banco": 2, "Lago": 8},
+        "Banco": {"Casa": 5, "Feira": 2, "Lago": 5},
+        "Lago":  {"Feira": 8, "Banco": 5},
+    }
+
+    def mais_rapido(inicio, fim):
+        heap, prontos = [(0, inicio, [inicio])], set()
+        while heap:
+            tempo, aqui, caminho = heapq.heappop(heap)
+            if aqui == fim:
+                return tempo, " > ".join(caminho)
+            if aqui in prontos:
+                continue                 # já saiu antes, com tempo menor
+            prontos.add(aqui)
+            for vizinho, custo in minutos[aqui].items():
+                if vizinho not in prontos:
+                    heapq.heappush(heap, (tempo + custo, vizinho, caminho + [vizinho]))
+        return None
+
+    print("Casa até Banco:", *mais_rapido("Casa", "Banco"))
+    print("Casa até Lago:", *mais_rapido("Casa", "Lago"))
+  como: |
+    Ir direto ao Banco leva 5 minutos, mas passando pela Feira são 3. O mesmo lugar pode entrar várias vezes no heap; só a primeira saída vale, e o continue descarta as outras.
+  desafio: Uma obra fez o trecho entre Feira e Banco levar 10 minutos, nos dois sentidos. Mostre o novo tempo e o novo caminho de Casa até Lago.
+  criterio: "são 9 minutos, por Casa > Feira > Lago."
+  numeros: [9]
+  palavras: ["Casa > Feira > Lago"]
+  solucao: |
+    minutos["Feira"]["Banco"] = minutos["Banco"]["Feira"] = 10
+    print("Com a obra:", *mais_rapido("Casa", "Lago"))
+  pergunta: O que muda da busca em largura para o Dijkstra?
+  alternativas:
+  - A fila vira uma fila de prioridade, pelo menor tempo
+  - O grafo precisa virar uma árvore
+  - Os lugares visitados deixam de ser marcados
+  porque: Com pesos, o próximo a visitar é o de menor tempo acumulado, e o heap entrega esse em O(log n).
+
+- id: E23
+  titulo: "Projeto: central de entregas"
+  tema: escolher a estrutura certa
+  campos:
+    Como escolher: "Achar pela chave: dicionário. Ordem de chegada: fila. O mais recente: pilha. O mais urgente: heap. Manter em ordem: lista ordenada ou árvore de busca. Ligações entre coisas: grafo."
+    Antes de otimizar: "Primeiro faça certo. Depois meça e só então troque a estrutura do trecho lento."
+  teoria: |
+    Programas de verdade usam várias estruturas juntas. A pergunta que guia a escolha é: qual operação vai acontecer mais vezes?
+
+    A central precisa achar um pedido pelo número, atender o mais urgente, desfazer a última entrega e listar os clientes em ordem. Cada tarefa pede uma estrutura: dicionário, heap, pilha e ordenação.
+
+    Note um truque comum: ao cancelar, o pedido sai do dicionário, mas continua no heap. Tirar do meio do heap seria caro, então ele é ignorado quando chega ao topo. Isso se chama remoção preguiçosa.
+  codigo: |
+    # E23 - Projeto: central de entregas
+    import heapq
+
+    class Central:
+        def __init__(self):
+            self.pedidos = {}            # hash: achar pelo número
+            self.urgentes = []           # heap: quem vai primeiro
+            self.feitas = []             # pilha: desfazer a última
+            self.numero = 0
+
+        def pede(self, cliente, urgencia):
+            self.numero += 1
+            self.pedidos[self.numero] = (cliente, urgencia)
+            heapq.heappush(self.urgentes, (urgencia, self.numero))
+            return self.numero
+
+        def cancela(self, numero):
+            return self.pedidos.pop(numero, None) is not None
+
+        def entrega(self):
+            while self.urgentes:
+                _, numero = heapq.heappop(self.urgentes)
+                if numero in self.pedidos:            # pula os cancelados
+                    pedido = self.pedidos.pop(numero)
+                    self.feitas.append((numero, pedido))
+                    return pedido[0]
+            return None
+
+        def desfaz(self):
+            numero, pedido = self.feitas.pop()
+            self.pedidos[numero] = pedido
+            heapq.heappush(self.urgentes, (pedido[1], numero))
+            return pedido[0]
+
+        def clientes(self):
+            return sorted(c for c, _ in self.pedidos.values())
+
+    central = Central()
+    for cliente, urgencia in (("Duda", 3), ("Caio", 1), ("Ana", 2), ("Carla", 3), ("Bia", 1), ("Cris", 2)):
+        central.pede(cliente, urgencia)
+    print("Cancelou o 5?", central.cancela(5))
+    print("Entregas:", central.entrega(), central.entrega())
+    print("Desfez:", central.desfaz())
+    print("Esperando:", central.clientes())
+  como: |
+    Bia tinha urgência 1, mas o pedido foi cancelado, então depois de Caio vem Ana. Ao desfazer, Ana volta para o dicionário e para o heap, e os dois continuam contando a mesma história.
+  desafio: "Peça mais uma entrega para Caio, com urgência 3. Depois, use bisect na lista ordenada de clientes para achar, sem olhar todos, só os nomes que começam com C. Mostre quantos são e quais são."
+  criterio: "são 3: Caio, Carla e Cris."
+  numeros: [3]
+  palavras: [Caio, Carla, Cris]
+  solucao: |
+    from bisect import bisect_left
+
+    central.pede("Caio", 3)
+    nomes = central.clientes()
+    com_c = nomes[bisect_left(nomes, "C"):bisect_left(nomes, "D")]
+    print(len(com_c), "clientes:", ", ".join(com_c))
+  pergunta: Você precisa achar cadastros pelo CPF milhares de vezes por minuto. Qual estrutura escolher?
+  alternativas:
+  - "Dicionário, com o CPF como chave"
+  - Pilha, com o último cadastro no topo
+  - Lista, procurando um por um
+  porque: A tabela hash acha pela chave em O(1) na média, não importa quantos cadastros existam.

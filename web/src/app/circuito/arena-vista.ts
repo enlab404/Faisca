@@ -1,0 +1,14 @@
+import { ChangeDetectionStrategy, Component, ElementRef, computed, input, output, viewChild } from '@angular/core';
+import { CAIXAS, PISTA } from '../sim/arena';
+const P = Array.from({ length: 121 }, (_, i) => PISTA(i / 120 * Math.PI * 2)).map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join('L');
+@Component({
+  selector: 'fz-arena', changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `<svg viewBox="0 0 200 140" role="img" aria-label="Chão visto de cima com o robô"><defs><pattern id="piso" width="20" height="20" patternUnits="userSpaceOnUse"><rect width="20" height="20" fill="#f7f4ec"/><path d="M20 0H0V20" fill="none" stroke="#e2dccd" stroke-width=".6"/></pattern><filter id="somb"><feDropShadow dx=".6" dy="1.400" stdDeviation="1.200" flood-opacity=".35"/></filter></defs><rect width="200" height="140" fill="url(#piso)" stroke="#8a7a5c" stroke-width="3"/>
+  @if (tipo() === 'linha') { <path [attr.d]="'M' + pista + 'Z'" fill="none" stroke="#1b1f22" stroke-width="3.600" stroke-linejoin="round"/> } @if (tipo() === 'obstaculos') { @for (c of caixas; track $index) { <g filter="url(#somb)"><rect [attr.x]="c[0]" [attr.y]="c[1]" [attr.width]="c[2]" [attr.height]="c[3]" rx="1.500" fill="#c98f52"/><path [attr.d]="'M' + c[0] + ' ' + (c[1] + c[3] / 2) + 'h' + c[2]" stroke="#e9c79a" stroke-width="2.500"/></g> } }
+  <polyline #rastro fill="none" stroke="#e8742a" stroke-opacity=".55" stroke-width="1.200" stroke-dasharray="2 2"/><g #robo><g filter="url(#somb)"><rect x="-6" y="-8.500" width="8" height="3.200" rx="1" fill="#20242a"/><rect x="-6" y="5.300" width="8" height="3.200" rx="1" fill="#20242a"/><rect x="-8" y="-5.500" width="15" height="11" rx="2.500" fill="#1f7f8a"/></g><rect x="-5" y="-3" width="7" height="6" rx=".8" fill="#0f3d4c"/><circle cx="8" cy="-2.300" r="1.800" fill="#c8cdd2" stroke="#444" stroke-width=".4"/><circle cx="8" cy="2.300" r="1.800" fill="#c8cdd2" stroke="#444" stroke-width=".4"/></g><text #bateu x="100" y="12" text-anchor="middle" font-size="8" font-weight="700" fill="#c0342b"></text></svg><button type="button" class="btn mini" (click)="volta.emit()">Voltar ao início</button>`,
+  styles: ':host{display:flex;flex-direction:column;gap:8px;align-items:flex-start}svg{width:100%;max-height:340px;border-radius:8px}'
+})
+export class ArenaVista {
+  tipo = input.required<string>(); volta = output(); pista = P; caixas = CAIXAS; robo = viewChild.required<ElementRef<SVGGElement>>('robo'); rastro = viewChild.required<ElementRef<SVGPolylineElement>>('rastro'); bateu = viewChild.required<ElementRef<SVGTextElement>>('bateu'); nome = computed(() => this.tipo());
+  quadro(a: any) { this.robo().nativeElement.setAttribute('transform', `translate(${a.x.toFixed(2)} ${a.y.toFixed(2)}) rotate(${(a.a * 180 / Math.PI).toFixed(1)})`); this.rastro().nativeElement.setAttribute('points', a.rastro.join(' ')); this.bateu().nativeElement.textContent = a.bateu ? 'bateu!' : ''; }
+}

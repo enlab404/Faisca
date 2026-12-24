@@ -1,0 +1,21 @@
+{
+ "A04": {"mais": [{"t":"led","p":7,"cor":"vermelho","nome":"Rua 2 vermelho"},{"t":"led","p":6,"cor":"amarelo","nome":"Rua 2 amarelo"},{"t":"led","p":5,"cor":"verde","nome":"Rua 2 verde"}]},
+ "A12": {"mais": [{"t":"led","p":10,"cor":"azul","nome":"Terceiro LED"}]},
+ "A13": {"mais": [{"t":"botao","p":3,"cor":"azul","nome":"Botão 2"}]},
+ "A22": {"mais": [{"t":"botao","p":7,"cor":"branco","nome":"Oitava"}]},
+ "A23": {"mais": [{"t":"botao","p":3,"cor":"azul","nome":"Valor da moeda"}]},
+ "A25": {"troca": [{"t":"ldr","p":"A0","nome":"Sensor de luz"},{"t":"led","p":9,"cor":"branco","nome":"Luminária"}]},
+ "A30": {"mais": [{"t":"led","p":4,"cor":"verde","nome":"Longe"},{"t":"led","p":5,"cor":"amarelo","nome":"Médio"},{"t":"led","p":6,"cor":"vermelho","nome":"Perto"}]},
+ "A46": {"mais": [{"t":"led","p":9,"cor":"azul","nome":"LED com brilho"}]},
+ "A50": {"mais": [{"t":"botao","p":2,"cor":"vermelho","nome":"Gravar"}]},
+ "A52": {"mais": [{"t":"botao","p":2,"cor":"azul","nome":"Saída"}]},
+ "A53": {"mais": [{"t":"pot","p":"A0","nome":"Velocidade"}]},
+ "A54": {"troca": [{"t":"l298","a":[4,5,3],"b":[7,8,6],"arena":"livre","nome":"Ponte H do robô"}]},
+ "A64": {"troca": [{"t":"toque","p":4,"nome":"Fruta 1"},{"t":"toque","p":12,"nome":"Fruta 2"},{"t":"toque","p":14,"nome":"Fruta 3"},{"t":"toque","p":27,"nome":"Fruta 4"},{"t":"buzzer","p":25,"nome":"Buzzer"}]},
+ "A69": {"mais": [{"t":"pot","p":34,"nome":"Potenciômetro"}]},
+ "A72": {"mais": []},
+ "A78": {"mais": [{"t":"led","p":22,"cor":"verde","nome":"LED 2"},{"t":"led","p":21,"cor":"azul","nome":"LED 3"}]},
+ "A83": {"mais": [{"t":"led","p":16,"cor":"verde","nome":"20%"},{"t":"led","p":17,"cor":"verde","nome":"40%"},{"t":"led","p":18,"cor":"amarelo","nome":"60%"},{"t":"led","p":19,"cor":"amarelo","nome":"80%"},{"t":"led","p":21,"cor":"vermelho","nome":"100%"}]},
+ "A87": {"mais": [{"t":"led","p":23,"cor":"azul","nome":"LED"}]},
+ "A96": {"mais": [{"t":"pot","p":34,"nome":"Oitava"}]}
+}

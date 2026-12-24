@@ -1,0 +1,995 @@
+# Orientação a objetos em C++, no Arduino Uno. O formato está explicado em objetos_pilares.yml.
+# solucao é o programa inteiro. O teste automático de cada desafio fica em web/src/app/sim/verifica.ts.
+trilha: robotica
+placa: uno
+titulo: "Objetos em C++ na placa"
+texto: "Aqui um compilador escolhe antes de rodar, então dá para ver o polimorfismo estático e o dinâmico lado a lado, com LEDs, botões e sensores."
+missoes:
+- id: O24
+  titulo: A classe Led
+  tema: classe em C++
+  campos:
+    Palavras novas: "private: só a própria classe usa. public: todos usam. Lista de inicialização: os valores depois dos dois-pontos do construtor."
+    Material: "Uno, 2 LEDs (3 no desafio), resistores de 220 Ω"
+  circuito: &leds2
+  - {t: led, p: 8, cor: vermelho, nome: Vermelho}
+  - {t: led, p: 9, cor: verde, nome: Verde}
+  circuito_desafio: &leds3
+  - {t: led, p: 8, cor: vermelho, nome: Vermelho}
+  - {t: led, p: 9, cor: verde, nome: Verde}
+  - {t: led, p: 10, cor: amarelo, nome: Amarelo}
+  montagem: [[pino 8, resistor → LED vermelho → GND], [pino 9, resistor → LED verde → GND]]
+  teoria: |
+    Cada LED que pisca precisa de um pino, um intervalo e da hora da última troca. Com variáveis soltas, dois LEDs pedem seis nomes. Com uma classe, cada LED carrega os seus.
+
+    Em C++, o encapsulamento é cobrado pelo compilador: o que está em private não pode ser usado de fora, e o programa nem compila. O construtor tem o nome da classe e recebe os valores iniciais.
+
+    Por que existe o método comeca, separado do construtor? Objetos globais nascem antes de a placa terminar de se preparar. Mexer em pinos dentro do setup é mais seguro. O objeto Serial faz igual, com o begin.
+  codigo: |
+    // O24 - A classe Led
+    class Led {
+      private:
+        byte pino;
+        unsigned long intervalo, ultima = 0;
+        bool aceso = false;
+
+      public:
+        Led(byte p, unsigned long i) : pino(p), intervalo(i) {}
+
+        void comeca() { pinMode(pino, OUTPUT); }
+
+        void atualiza() {
+          if (millis() - ultima < intervalo) return;
+          ultima += intervalo;
+          aceso = !aceso;
+          digitalWrite(pino, aceso);
+        }
+    };
+
+    Led vermelho(8, 500), verde(9, 300);
+
+    void setup() {
+      vermelho.comeca();
+      verde.comeca();
+    }
+
+    void loop() {
+      vermelho.atualiza();
+      verde.atualiza();
+    }
+  como: |
+    Os dois LEDs usam o mesmo código e cada um lembra a própria hora. Como ninguém usa delay, um não atrasa o outro.
+  desafio: Acrescente um terceiro LED, no pino 10, trocando a cada 200 ms.
+  criterio: os três piscam, cada um no seu ritmo.
+  solucao: |
+    class Led {
+      private:
+        byte pino;
+        unsigned long intervalo, ultima = 0;
+        bool aceso = false;
+
+      public:
+        Led(byte p, unsigned long i) : pino(p), intervalo(i) {}
+        void comeca() { pinMode(pino, OUTPUT); }
+        void atualiza() {
+          if (millis() - ultima < intervalo) return;
+          ultima += intervalo;
+          aceso = !aceso;
+          digitalWrite(pino, aceso);
+        }
+    };
+
+    Led leds[] = {Led(8, 500), Led(9, 300), Led(10, 200)};
+
+    void setup() {
+      for (Led &l : leds) l.comeca();
+    }
+
+    void loop() {
+      for (Led &l : leds) l.atualiza();
+    }
+  pergunta: "O que acontece se o loop tentar usar vermelho.pino?"
+  alternativas:
+  - O programa não compila, porque pino é private
+  - O pino muda para zero
+  - Funciona, mas só na segunda volta
+  porque: Em C++ a proteção é conferida pelo compilador, antes de o programa chegar à placa.
+
+- id: O25
+  titulo: Sobrecarga, o compilador escolhe
+  tema: polimorfismo estático por sobrecarga
+  campos:
+    Estático ou dinâmico?: "Estático. A escolha é feita ao compilar, pelos tipos dos argumentos."
+    Não confunda: "Sobrecarga (overload): mesmo nome, parâmetros diferentes. Sobrescrita (override): a filha troca um método virtual da mãe."
+  teoria: |
+    Em C++, várias funções podem ter o mesmo nome, desde que os parâmetros sejam diferentes. Ao ler mostra(21), o compilador olha o tipo do argumento e já grava no programa a chamada da versão certa. Isso é polimorfismo estático.
+
+    Se nenhuma versão combina exatamente, ele tenta converter. Um char vira int, por exemplo: é a coerção. Se duas conversões empatam, o programa não compila, e o erro fala em chamada ambígua.
+
+    O tipo que a função devolve não conta: duas versões que só mudam o retorno são proibidas. Você já usou sobrecarga sem saber: Serial.println aceita número, texto e decimal.
+  codigo: |
+    // O25 - Sobrecarga, o compilador escolhe
+    void mostra(int n) {
+      Serial.print("inteiro ");
+      Serial.println(n);
+    }
+
+    void mostra(double d) {
+      Serial.print("decimal ");
+      Serial.println(d, 2);
+    }
+
+    void mostra(const char *t) {
+      Serial.print("texto ");
+      Serial.println(t);
+    }
+
+    void setup() {
+      Serial.begin(9600);
+      mostra(21);
+      mostra(2.5);
+      mostra("LED");
+      mostra('A');   // não há versão para char: vira int
+    }
+
+    void loop() {}
+  como: |
+    A última linha mostra inteiro 65, porque 65 é o código da letra A. O compilador converteu o char para int. Nenhuma decisão ficou para a placa.
+  desafio: "Crie uma versão de mostra que recebe dois inteiros e escreve par 3 e 4 quando chamada com mostra(3, 4)."
+  criterio: aparece par 3 e 4, e as outras versões continuam funcionando.
+  solucao: |
+    void mostra(int n) {
+      Serial.print("inteiro ");
+      Serial.println(n);
+    }
+
+    void mostra(double d) {
+      Serial.print("decimal ");
+      Serial.println(d, 2);
+    }
+
+    void mostra(const char *t) {
+      Serial.print("texto ");
+      Serial.println(t);
+    }
+
+    void mostra(int a, int b) {
+      Serial.print("par ");
+      Serial.print(a);
+      Serial.print(" e ");
+      Serial.println(b);
+    }
+
+    void setup() {
+      Serial.begin(9600);
+      mostra(21);
+      mostra(2.5);
+      mostra("LED");
+      mostra('A');
+      mostra(3, 4);
+    }
+
+    void loop() {}
+  pergunta: Quando é escolhida a versão de uma função sobrecarregada?
+  alternativas:
+  - Ao compilar, pelos tipos dos argumentos
+  - Ao rodar, pelo valor dos argumentos
+  - Ao ligar a placa, pela ordem no arquivo
+  porque: A decisão já vai gravada no programa. Por isso é polimorfismo estático e não custa tempo na placa.
+
+- id: O26
+  titulo: Template, o molde de funções
+  tema: polimorfismo estático com templates
+  campos:
+    Estático ou dinâmico?: "Estático e paramétrico. O compilador gera uma versão para cada tipo usado."
+    Custo: "Nenhum tempo extra ao rodar, mas cada tipo gera código e ocupa memória de programa."
+  teoria: |
+    maior de dois inteiros e maior de dois decimais têm o mesmo texto; só muda o tipo. O template deixa o tipo em aberto, e o compilador preenche a lacuna para cada uso.
+
+    Também dá para fazer classes assim, e o parâmetro pode até ser um número. Media<int, 4> guarda as últimas 4 leituras em um espaço fixo, decidido ao compilar, o que é ótimo em uma placa com pouca memória.
+
+    Se o tipo não tiver a operação usada no molde, o erro aparece ao compilar. Compare com o Python, em que o problema só aparece quando a linha roda.
+  codigo: |
+    // O26 - Template, o molde de funções
+    template <typename T>
+    T maior(T a, T b) {
+      return a > b ? a : b;
+    }
+
+    template <typename T, byte N>
+    class Media {
+        T itens[N] = {};
+        byte i = 0;
+
+      public:
+        void poe(T v) {
+          itens[i] = v;
+          i = (i + 1) % N;
+        }
+
+        float valor() {
+          float soma = 0;
+          for (T v : itens) soma += v;
+          return soma / N;
+        }
+    };
+
+    Media<int, 4> notas;
+
+    void setup() {
+      Serial.begin(9600);
+      Serial.print("maior ");
+      Serial.println(maior(7, 3));
+      Serial.print("maior ");
+      Serial.println(maior(1.5, 2.25));
+      for (int n = 70; n <= 100; n += 10) notas.poe(n);
+      Serial.print("media ");
+      Serial.println(notas.valor());
+    }
+
+    void loop() {}
+  como: |
+    O compilador descobriu T sozinho em maior(7, 3): int. Em maior(1.5, 2.25), double. São duas funções diferentes no programa final, vindas do mesmo texto.
+  desafio: "Crie o template menor e mostre, com a palavra menor na frente, o resultado para 7 e 3 e para 1.5 e 2.25."
+  criterio: aparecem menor 3 e menor 1.50.
+  solucao: |
+    template <typename T>
+    T menor(T a, T b) {
+      return a < b ? a : b;
+    }
+
+    void setup() {
+      Serial.begin(9600);
+      Serial.print("menor ");
+      Serial.println(menor(7, 3));
+      Serial.print("menor ");
+      Serial.println(menor(1.5, 2.25));
+    }
+
+    void loop() {}
+  pergunta: O que o compilador faz com um template usado com int e com double?
+  alternativas:
+  - Gera duas versões, uma para cada tipo
+  - Gera uma versão que descobre o tipo ao rodar
+  - Converte tudo para int
+  porque: Cada tipo usado vira uma função própria. A escolha é estática.
+
+- id: O27
+  titulo: Virtual, a placa escolhe
+  tema: polimorfismo dinâmico com métodos virtuais
+  campos:
+    Estático ou dinâmico?: "Dinâmico. A escolha é feita ao rodar, pelo objeto de verdade."
+    Palavras novas: "virtual: pode ser trocado pela filha. = 0: a filha é obrigada a escrever. override: pede ao compilador para conferir se você está mesmo trocando um método da mãe."
+    Material: "Uno, LED (2 no desafio), buzzer, resistores de 220 Ω"
+  circuito:
+  - {t: led, p: 9, cor: verde, nome: Luz}
+  - {t: buzzer, p: 6}
+  circuito_desafio:
+  - {t: led, p: 9, cor: verde, nome: Luz}
+  - {t: led, p: 10, cor: amarelo, nome: Luz fraca}
+  - {t: buzzer, p: 6}
+  montagem: [[pino 9, resistor → LED → GND], [pino 6, positivo do buzzer], [GND, negativo do buzzer]]
+  teoria: |
+    Uma lista só pode guardar um tipo. Como ligar uma luz e uma campainha com o mesmo laço? Guardando ponteiros para a classe mãe, Aparelho, e deixando cada objeto responder do seu jeito.
+
+    A palavra virtual muda quem decide. Sem ela, o compilador escolhe pelo tipo do ponteiro. Com ela, a placa consulta o objeto na hora da chamada. Cada objeto de classe com virtual carrega um endereço para a tabela de métodos da sua classe, a vtable.
+
+    Um método virtual com = 0 não tem corpo e torna a classe abstrata. Quando um objeto é apagado com delete por um ponteiro da mãe, ela também precisa de um destrutor virtual; aqui nada é apagado.
+  codigo: |
+    // O27 - Virtual, a placa escolhe
+    class Aparelho {
+      public:
+        virtual void liga() = 0;
+        virtual void desliga() = 0;
+    };
+
+    class Luz : public Aparelho {
+        byte pino;
+
+      public:
+        Luz(byte p) : pino(p) {}
+        void liga() override { pinMode(pino, OUTPUT); digitalWrite(pino, HIGH); }
+        void desliga() override { digitalWrite(pino, LOW); }
+    };
+
+    class Campainha : public Aparelho {
+        byte pino;
+
+      public:
+        Campainha(byte p) : pino(p) {}
+        void liga() override { tone(pino, 660); }
+        void desliga() override { noTone(pino); }
+    };
+
+    Luz luz(9);
+    Campainha campainha(6);
+    Aparelho *casa[] = {&luz, &campainha};
+
+    void setup() {}
+
+    void loop() {
+      for (Aparelho *a : casa) a->liga();
+      delay(500);
+      for (Aparelho *a : casa) a->desliga();
+      delay(500);
+    }
+  como: |
+    A linha a->liga() é uma só, mas acende um LED e depois toca um som. O laço não sabe o que cada aparelho é.
+  desafio: Crie LuzFraca, que acende com analogWrite em 60, e ponha uma no pino 10 dentro da casa.
+  criterio: o LED do pino 10 acende fraco junto com os outros e também apaga.
+  solucao: |
+    class Aparelho {
+      public:
+        virtual void liga() = 0;
+        virtual void desliga() = 0;
+    };
+
+    class Luz : public Aparelho {
+        byte pino;
+
+      public:
+        Luz(byte p) : pino(p) {}
+        void liga() override { pinMode(pino, OUTPUT); digitalWrite(pino, HIGH); }
+        void desliga() override { digitalWrite(pino, LOW); }
+    };
+
+    class LuzFraca : public Aparelho {
+        byte pino;
+
+      public:
+        LuzFraca(byte p) : pino(p) {}
+        void liga() override { pinMode(pino, OUTPUT); analogWrite(pino, 60); }
+        void desliga() override { analogWrite(pino, 0); }
+    };
+
+    class Campainha : public Aparelho {
+        byte pino;
+
+      public:
+        Campainha(byte p) : pino(p) {}
+        void liga() override { tone(pino, 660); }
+        void desliga() override { noTone(pino); }
+    };
+
+    Luz luz(9);
+    LuzFraca fraca(10);
+    Campainha campainha(6);
+    Aparelho *casa[] = {&luz, &fraca, &campainha};
+
+    void setup() {}
+
+    void loop() {
+      for (Aparelho *a : casa) a->liga();
+      delay(500);
+      for (Aparelho *a : casa) a->desliga();
+      delay(500);
+    }
+  pergunta: O que a palavra virtual permite?
+  alternativas:
+  - Que a versão da filha seja escolhida ao rodar, mesmo por um ponteiro da mãe
+  - Que a função exista só no simulador
+  - Que o compilador apague a versão da mãe
+  porque: Sem virtual, o ponteiro da mãe chamaria a versão da mãe.
+
+- id: O28
+  titulo: Com e sem virtual
+  tema: ligação estática e ligação dinâmica
+  campos:
+    Palavras novas: "Ligação estática (early binding): a chamada é resolvida ao compilar. Ligação dinâmica (late binding): ao rodar."
+    Custo do virtual: "No Uno, 2 bytes por objeto para o endereço da vtable e uma consulta a mais por chamada."
+  teoria: |
+    Esta missão coloca os dois lado a lado. A mãe Peca tem dois métodos que parecem iguais: fixo, sem virtual, e troca, com virtual. A filha Sirene escreve os dois.
+
+    Chamando direto pelo objeto, os dois usam a versão da filha. A diferença aparece no ponteiro da mãe: em p->fixo(), o compilador só vê uma Peca e liga na versão da mãe. Em p->troca(), a placa olha o objeto.
+
+    Quando a filha escreve de novo um método sem virtual, ela não o troca, só o esconde. É um erro comum e silencioso. Por isso escreva sempre override: se a mãe não tiver um método virtual igual, o programa não compila.
+  codigo: |
+    // O28 - Com e sem virtual
+    class Peca {
+      public:
+        byte pino = 0;
+        const char *fixo() { return "peca"; }
+        virtual const char *troca() { return "peca"; }
+    };
+
+    class Sirene : public Peca {
+      public:
+        const char *fixo() { return "sirene"; }              // esconde
+        const char *troca() override { return "sirene"; }    // sobrescreve
+    };
+
+    struct SemVirtual { byte pino; };
+
+    void testa(Peca *p) {
+      Serial.print("fixo: ");
+      Serial.print(p->fixo());
+      Serial.print(" | virtual: ");
+      Serial.println(p->troca());
+    }
+
+    Peca peca;
+    Sirene sirene;
+
+    void setup() {
+      Serial.begin(9600);
+      testa(&peca);
+      testa(&sirene);
+      Serial.print("Direto: ");
+      Serial.println(sirene.fixo());
+      Serial.print("Bytes sem e com virtual: ");
+      Serial.print(sizeof(SemVirtual));
+      Serial.print(" e ");
+      Serial.println(sizeof(Peca));
+    }
+
+    void loop() {}
+  como: |
+    Para a sirene, fixo responde peca e virtual responde sirene, na mesma linha. A última linha mostra 1 e 3 bytes: a diferença é o endereço da vtable.
+  desafio: Crie a classe Buzina, filha de Peca, com os dois métodos devolvendo buzina, e passe uma para testa.
+  criterio: "a linha nova mostra fixo: peca e virtual: buzina."
+  solucao: |
+    class Peca {
+      public:
+        byte pino = 0;
+        const char *fixo() { return "peca"; }
+        virtual const char *troca() { return "peca"; }
+    };
+
+    class Buzina : public Peca {
+      public:
+        const char *fixo() { return "buzina"; }
+        const char *troca() override { return "buzina"; }
+    };
+
+    void testa(Peca *p) {
+      Serial.print("fixo: ");
+      Serial.print(p->fixo());
+      Serial.print(" | virtual: ");
+      Serial.println(p->troca());
+    }
+
+    Buzina buzina;
+
+    void setup() {
+      Serial.begin(9600);
+      testa(&buzina);
+    }
+
+    void loop() {}
+  pergunta: "Por que p->fixo() respondeu peca para a sirene?"
+  alternativas:
+  - Porque sem virtual o compilador decide pelo tipo do ponteiro
+  - Porque a sirene não tem o método fixo
+  - Porque a serial guardou a resposta anterior
+  porque: O ponteiro é do tipo Peca. Sem virtual, só isso conta.
+
+- id: O29
+  titulo: A mãe que conhece a filha
+  tema: polimorfismo estático com herança (CRTP)
+  campos:
+    Estático ou dinâmico?: "Estático, mesmo usando herança. Não há virtual nem vtable."
+    Material: "Uno, potenciômetro, LDR, resistor de 10 kΩ"
+  circuito: &potldr
+  - {t: pot, p: A0, nome: Potenciômetro}
+  - {t: ldr, p: A1}
+  montagem: [[5V, uma ponta do potenciômetro], [GND, outra ponta], [A0, pino do meio], [5V, LDR → A1], [A1, resistor de 10 kΩ → GND]]
+  teoria: |
+    Dá para ter herança e método trocado pela filha sem pagar o custo do virtual? Sim, se tudo for conhecido ao compilar.
+
+    O truque se chama CRTP. A mãe é um template que recebe a própria filha como parâmetro: class Pot : public Sensor<Pot>. Assim a mãe sabe qual é a filha e chama o método dela direto, com static_cast.
+
+    O preço é a flexibilidade: Sensor<Pot> e Sensor<Luz> são mães diferentes, então não cabem na mesma lista. Use virtual quando o tipo só é conhecido ao rodar; use template ou CRTP quando ele é conhecido antes e cada byte conta. É um assunto avançado; tudo bem voltar aqui depois.
+  codigo: |
+    // O29 - A mãe que conhece a filha
+    template <class Filha>
+    class Sensor {
+      public:
+        int media() {
+          long soma = 0;
+          for (byte i = 0; i < 8; i++) soma += static_cast<Filha *>(this)->le();
+          return soma / 8;
+        }
+    };
+
+    class Pot : public Sensor<Pot> {
+      public:
+        int le() { return analogRead(A0); }
+    };
+
+    Pot pot;
+
+    void setup() {
+      Serial.begin(9600);
+    }
+
+    void loop() {
+      Serial.print("pot: ");
+      Serial.println(pot.media());
+      delay(300);
+    }
+  como: |
+    media foi escrita uma vez, na mãe, e chama o le da filha. O compilador já sabe que a filha é Pot, então liga a chamada direto, sem consultar tabela nenhuma.
+  desafio: "Crie a classe Luz do mesmo jeito, lendo o LDR em A1, e mostre também uma linha luz: com a média dela."
+  criterio: "a serial mostra pot: e luz:, e cada um segue o seu sensor."
+  solucao: |
+    template <class Filha>
+    class Sensor {
+      public:
+        int media() {
+          long soma = 0;
+          for (byte i = 0; i < 8; i++) soma += static_cast<Filha *>(this)->le();
+          return soma / 8;
+        }
+    };
+
+    class Pot : public Sensor<Pot> {
+      public:
+        int le() { return analogRead(A0); }
+    };
+
+    class Luz : public Sensor<Luz> {
+      public:
+        int le() { return analogRead(A1); }
+    };
+
+    Pot pot;
+    Luz luz;
+
+    void setup() {
+      Serial.begin(9600);
+    }
+
+    void loop() {
+      Serial.print("pot: ");
+      Serial.println(pot.media());
+      Serial.print("luz: ");
+      Serial.println(luz.media());
+      delay(300);
+    }
+  pergunta: Quando o virtual é a escolha certa, e não o CRTP?
+  alternativas:
+  - Quando o tipo do objeto só é conhecido com o programa rodando
+  - Quando a placa tem pouca memória
+  - Quando existe uma classe só
+  porque: O polimorfismo estático precisa saber o tipo ao compilar. Uma lista com tipos misturados pede o dinâmico.
+
+- id: O30
+  titulo: O Serial aprende dinheiro
+  tema: sobrecarga de operadores em C++
+  campos:
+    Estático e dinâmico juntos: "O operador + é escolhido ao compilar. O printTo é virtual: o Serial o chama ao rodar."
+    Palavras novas: "const no fim do método: promete não mudar o objeto. const & no parâmetro: recebe o original, sem copiar e sem poder mudar."
+  teoria: |
+    Em C++ os operadores também são funções. Escrever operator+ na classe ensina o compilador a somar dois objetos dela. É sobrecarga, portanto polimorfismo estático.
+
+    A biblioteca do Arduino tem uma classe abstrata chamada Printable, com um método virtual: printTo. Quem herda dela e escreve esse método pode ser passado direto para Serial.println. O Serial foi escrito anos antes da sua classe e mesmo assim sabe mostrá-la.
+
+    Esse é o polimorfismo dinâmico fazendo o que faz de melhor: código antigo funcionando com classes novas.
+  codigo: |
+    // O30 - O Serial aprende dinheiro
+    class Dinheiro : public Printable {
+        long centavos;
+
+      public:
+        Dinheiro(long c) : centavos(c) {}
+
+        Dinheiro operator+(const Dinheiro &o) const { return Dinheiro(centavos + o.centavos); }
+        bool operator>(const Dinheiro &o) const { return centavos > o.centavos; }
+
+        size_t printTo(Print &saida) const override {
+          size_t n = saida.print("R$ ");
+          n += saida.print(centavos / 100);
+          n += saida.print(centavos % 100 < 10 ? ",0" : ",");
+          return n + saida.print(centavos % 100);
+        }
+    };
+
+    Dinheiro lanche(2000), suco(750);
+
+    void setup() {
+      Serial.begin(9600);
+      Serial.print("Soma: ");
+      Serial.println(lanche + suco);
+      Serial.println(lanche > suco ? "Lanche custa mais" : "Suco custa mais");
+    }
+
+    void loop() {}
+  como: |
+    lanche + suco cria um Dinheiro novo. Um método da classe pode ler o private de outro objeto da mesma classe, e por isso o.centavos funciona.
+  desafio: Ensine o operador de menos e mostre quanto o lanche custa a mais que o suco.
+  criterio: aparece R$ 12,50.
+  solucao: |
+    class Dinheiro : public Printable {
+        long centavos;
+
+      public:
+        Dinheiro(long c) : centavos(c) {}
+
+        Dinheiro operator+(const Dinheiro &o) const { return Dinheiro(centavos + o.centavos); }
+        Dinheiro operator-(const Dinheiro &o) const { return Dinheiro(centavos - o.centavos); }
+
+        size_t printTo(Print &saida) const override {
+          size_t n = saida.print("R$ ");
+          n += saida.print(centavos / 100);
+          n += saida.print(centavos % 100 < 10 ? ",0" : ",");
+          return n + saida.print(centavos % 100);
+        }
+    };
+
+    Dinheiro lanche(2000), suco(750);
+
+    void setup() {
+      Serial.begin(9600);
+      Serial.print("Soma: ");
+      Serial.println(lanche + suco);
+      Serial.print("Diferenca: ");
+      Serial.println(lanche - suco);
+    }
+
+    void loop() {}
+  pergunta: Como o Serial consegue mostrar uma classe que ele não conhece?
+  alternativas:
+  - Ele chama o printTo que a classe herdou de Printable e escreveu
+  - Ele adivinha o formato pelos bytes
+  - Ele converte todo objeto em int
+  porque: O Serial só conhece o contrato Printable. A versão certa é escolhida ao rodar.
+
+- id: O31
+  titulo: Um alarme para qualquer sensor
+  tema: interface e injeção de dependência em C++
+  campos:
+    Palavras novas: "Referência (&): outro nome para o mesmo objeto, sem cópia. Interface: classe só com métodos virtuais puros."
+    Material: "Uno, potenciômetro, LED (2 no desafio), resistores de 220 Ω"
+  circuito:
+  - {t: pot, p: A0, nome: Potenciômetro}
+  - {t: led, p: 9, cor: vermelho, nome: Alarme}
+  circuito_desafio:
+  - {t: pot, p: A0, nome: Potenciômetro}
+  - {t: led, p: 9, cor: vermelho, nome: Alarme}
+  - {t: led, p: 10, cor: amarelo, nome: Alarme de teste}
+  montagem: [[5V, uma ponta do potenciômetro], [GND, outra ponta], [A0, pino do meio], [pino 9, resistor → LED → GND]]
+  teoria: |
+    Se o alarme chamar analogRead direto, ele só serve para aquele pino. Se receber um Sensor, serve para luz, calor, distância ou para um sensor de mentira.
+
+    Sensor é uma interface: só diz que existe um método le. O alarme recebe o sensor pelo construtor e guarda uma referência a ele. Entregar a peça de fora é a injeção de dependência.
+
+    Um sensor falso parece brincadeira, mas é assim que se testa: você escolhe a leitura e confere se o alarme reage, sem precisar esquentar nem escurecer nada.
+  codigo: |
+    // O31 - Um alarme para qualquer sensor
+    class Sensor {
+      public:
+        virtual int le() = 0;
+    };
+
+    class Potenciometro : public Sensor {
+        byte pino;
+
+      public:
+        Potenciometro(byte p) : pino(p) {}
+        int le() override { return analogRead(pino); }
+    };
+
+    class Alarme {
+        Sensor &sensor;      // depende do contrato, não da peça
+        byte led;
+        int limite;
+
+      public:
+        Alarme(Sensor &s, byte l, int lim) : sensor(s), led(l), limite(lim) {}
+        void comeca() { pinMode(led, OUTPUT); }
+        void confere() { digitalWrite(led, sensor.le() > limite); }
+    };
+
+    Potenciometro pot(A0);
+    Alarme alarme(pot, 9, 600);
+
+    void setup() {
+      alarme.comeca();
+    }
+
+    void loop() {
+      alarme.confere();
+      delay(20);
+    }
+  como: |
+    Gire o potenciômetro: acima de 600 o LED acende. O alarme não sabe que é um potenciômetro; ele só chama le.
+  desafio: Crie SensorFalso, que sempre devolve 900, e ligue um segundo alarme a ele, com o LED do pino 10.
+  criterio: o LED do pino 10 fica aceso sem mexer em nada, e o do pino 9 continua seguindo o potenciômetro.
+  solucao: |
+    class Sensor {
+      public:
+        virtual int le() = 0;
+    };
+
+    class Potenciometro : public Sensor {
+        byte pino;
+
+      public:
+        Potenciometro(byte p) : pino(p) {}
+        int le() override { return analogRead(pino); }
+    };
+
+    class SensorFalso : public Sensor {
+      public:
+        int le() override { return 900; }
+    };
+
+    class Alarme {
+        Sensor &sensor;
+        byte led;
+        int limite;
+
+      public:
+        Alarme(Sensor &s, byte l, int lim) : sensor(s), led(l), limite(lim) {}
+        void comeca() { pinMode(led, OUTPUT); }
+        void confere() { digitalWrite(led, sensor.le() > limite); }
+    };
+
+    Potenciometro pot(A0);
+    SensorFalso falso;
+    Alarme alarme(pot, 9, 600), teste(falso, 10, 600);
+
+    void setup() {
+      alarme.comeca();
+      teste.comeca();
+    }
+
+    void loop() {
+      alarme.confere();
+      teste.confere();
+      delay(20);
+    }
+  pergunta: O que precisa mudar na classe Alarme para ela aceitar um sensor de luz?
+  alternativas:
+  - Nada; basta criar a classe do sensor de luz
+  - Trocar o analogRead dentro do Alarme
+  - Copiar a classe Alarme com outro nome
+  porque: O Alarme depende só da interface. Uma peça nova que cumpra o contrato já encaixa.
+
+- id: O32
+  titulo: Nascer e morrer na hora certa
+  tema: construtor, destrutor e RAII
+  campos:
+    Palavras novas: "Destrutor: ~Nome, roda quando o objeto acaba. Escopo: o trecho entre chaves em que ele existe. RAII: pegar o recurso ao nascer e soltar ao morrer."
+    Cópia ou referência?: "Passar por valor cria outro objeto, que também será destruído. Passar por referência (&) usa o mesmo."
+    Material: "Uno, LED (2 no desafio), resistores de 220 Ω"
+  circuito:
+  - {t: led, p: 9, cor: verde, nome: Verde}
+  circuito_desafio:
+  - {t: led, p: 9, cor: verde, nome: Verde}
+  - {t: led, p: 10, cor: amarelo, nome: Amarelo}
+  montagem: [[pino 9, resistor → LED → GND]]
+  teoria: |
+    Em C++, um objeto criado dentro de chaves acaba quando elas fecham, e o destrutor roda sozinho. Não importa se o trecho terminou no fim ou em um return no meio.
+
+    Isso resolve um esquecimento clássico: abrir e não fechar, ligar e não desligar. O construtor liga, o destrutor desliga, e quem usa não precisa lembrar. A técnica tem um nome estranho, RAII, e vale para arquivos, memória e travas.
+
+    Em Python, o mesmo cuidado aparece no with. O momento em que um objeto Python é apagado não deve ser usado para isso, porque a linguagem não garante a hora.
+  codigo: |
+    // O32 - Nascer e morrer na hora certa
+    class LuzAcesa {
+        byte pino;
+
+      public:
+        LuzAcesa(byte p) : pino(p) {
+          pinMode(pino, OUTPUT);
+          digitalWrite(pino, HIGH);
+        }
+
+        ~LuzAcesa() { digitalWrite(pino, LOW); }
+    };
+
+    void setup() {}
+
+    void loop() {
+      {
+        LuzAcesa verde(9);   // nasce: acende
+        delay(400);
+      }                      // acaba: apaga
+      delay(600);
+    }
+  como: |
+    Não existe nenhuma linha no loop mandando apagar. O LED apaga porque o objeto verde acaba na chave que fecha.
+  desafio: Dentro do trecho do verde, abra outro par de chaves e acenda o LED do pino 10 por 100 ms.
+  criterio: o amarelo acende por 100 ms e apaga enquanto o verde continua aceso.
+  solucao: |
+    class LuzAcesa {
+        byte pino;
+
+      public:
+        LuzAcesa(byte p) : pino(p) {
+          pinMode(pino, OUTPUT);
+          digitalWrite(pino, HIGH);
+        }
+
+        ~LuzAcesa() { digitalWrite(pino, LOW); }
+    };
+
+    void setup() {}
+
+    void loop() {
+      {
+        LuzAcesa verde(9);
+        delay(150);
+        {
+          LuzAcesa amarelo(10);
+          delay(100);
+        }
+        delay(150);
+      }
+      delay(600);
+    }
+  pergunta: Quando roda o destrutor de um objeto criado dentro de chaves?
+  alternativas:
+  - Quando o trecho entre chaves termina
+  - Quando a placa é desligada
+  - Quando você chama a função apaga
+  porque: O fim do escopo encerra o objeto, e o C++ chama o destrutor nesse momento exato.
+
+- id: O33
+  titulo: "Projeto: luminária com modos"
+  tema: todos os conceitos na placa
+  campos:
+    Onde está cada ideia: "Abstração: Modo. Encapsulamento: Botao guarda o estado anterior. Herança e polimorfismo dinâmico: cada modo. Composição: a Luminaria tem um Botao. Padrão State: o modo atual."
+    Material: "Uno, botão, LED, resistor de 220 Ω"
+  circuito:
+  - {t: botao, p: 2, nome: Modo, cor: vermelho}
+  - {t: led, p: 9, cor: amarelo, nome: Luminária}
+  montagem: [[pino 2, botão → GND], [pino 9, resistor → LED → GND]]
+  teoria: |
+    Uma luminária com um botão e vários modos costuma virar uma escada de ifs. Aqui cada modo é uma classe com um método só: brilho, que diz quanta luz quer naquele instante.
+
+    A luminária não conhece os modos por nome. Ela guarda uma lista de ponteiros e pergunta ao modo atual. O botão também é um objeto, que lembra como estava antes e só avisa no momento do aperto.
+
+    Procure cada ideia do módulo no programa. A lista ao lado mostra onde estão.
+  codigo: |
+    // O33 - Projeto: luminária com modos
+    class Modo {
+      public:
+        virtual int brilho(unsigned long t) = 0;
+    };
+
+    class Apagada : public Modo {
+      public:
+        int brilho(unsigned long) override { return 0; }
+    };
+
+    class Acesa : public Modo {
+      public:
+        int brilho(unsigned long) override { return 255; }
+    };
+
+    class Respira : public Modo {
+      public:
+        int brilho(unsigned long t) override {
+          int x = (t / 4) % 510;
+          return x < 255 ? x : 509 - x;
+        }
+    };
+
+    class Botao {
+        byte pino;
+        bool antes = false;
+        unsigned long mudou = 0;
+
+      public:
+        Botao(byte p) : pino(p) {}
+        void comeca() { pinMode(pino, INPUT_PULLUP); }
+
+        bool apertou() {
+          bool agora = digitalRead(pino) == LOW;
+          if (agora == antes || millis() - mudou < 30) return false;
+          mudou = millis();
+          antes = agora;
+          return agora;
+        }
+    };
+
+    Apagada apagada;
+    Acesa acesa;
+    Respira respira;
+    Modo *modos[] = {&apagada, &acesa, &respira};
+    const byte QUANTOS = sizeof(modos) / sizeof(modos[0]);
+
+    class Luminaria {
+        Botao botao;          // composição
+        byte led, atual = 0;
+
+      public:
+        Luminaria(byte b, byte l) : botao(b), led(l) {}
+        void comeca() { botao.comeca(); pinMode(led, OUTPUT); }
+
+        void atualiza() {
+          if (botao.apertou()) atual = (atual + 1) % QUANTOS;
+          analogWrite(led, modos[atual]->brilho(millis()));
+        }
+    };
+
+    Luminaria luminaria(2, 9);
+
+    void setup() { luminaria.comeca(); }
+
+    void loop() { luminaria.atualiza(); }
+  como: |
+    QUANTOS é calculado pelo tamanho da lista, então acrescentar um modo não pede outra mudança. A classe Luminaria está fechada para mexer e aberta para modos novos.
+  desafio: Crie o modo Pisca, que troca entre aceso e apagado a cada 200 ms, e ponha como quarto modo.
+  criterio: no terceiro aperto o LED pisca a cada 200 ms, e no quarto a luminária apaga.
+  solucao: |
+    class Modo {
+      public:
+        virtual int brilho(unsigned long t) = 0;
+    };
+
+    class Apagada : public Modo {
+      public:
+        int brilho(unsigned long) override { return 0; }
+    };
+
+    class Acesa : public Modo {
+      public:
+        int brilho(unsigned long) override { return 255; }
+    };
+
+    class Respira : public Modo {
+      public:
+        int brilho(unsigned long t) override {
+          int x = (t / 4) % 510;
+          return x < 255 ? x : 509 - x;
+        }
+    };
+
+    class Pisca : public Modo {
+      public:
+        int brilho(unsigned long t) override { return (t / 200) % 2 ? 255 : 0; }
+    };
+
+    class Botao {
+        byte pino;
+        bool antes = false;
+        unsigned long mudou = 0;
+
+      public:
+        Botao(byte p) : pino(p) {}
+        void comeca() { pinMode(pino, INPUT_PULLUP); }
+
+        bool apertou() {
+          bool agora = digitalRead(pino) == LOW;
+          if (agora == antes || millis() - mudou < 30) return false;
+          mudou = millis();
+          antes = agora;
+          return agora;
+        }
+    };
+
+    Apagada apagada;
+    Acesa acesa;
+    Respira respira;
+    Pisca pisca;
+    Modo *modos[] = {&apagada, &acesa, &respira, &pisca};
+    const byte QUANTOS = sizeof(modos) / sizeof(modos[0]);
+
+    class Luminaria {
+        Botao botao;
+        byte led, atual = 0;
+
+      public:
+        Luminaria(byte b, byte l) : botao(b), led(l) {}
+        void comeca() { botao.comeca(); pinMode(led, OUTPUT); }
+
+        void atualiza() {
+          if (botao.apertou()) atual = (atual + 1) % QUANTOS;
+          analogWrite(led, modos[atual]->brilho(millis()));
+        }
+    };
+
+    Luminaria luminaria(2, 9);
+
+    void setup() { luminaria.comeca(); }
+
+    void loop() { luminaria.atualiza(); }
+  pergunta: O que a classe Luminaria precisa saber sobre um modo novo?
+  alternativas:
+  - Só que ele cumpre o contrato Modo
+  - O nome da classe, para criar um if
+  - Quantos bytes ele ocupa
+  porque: Ela chama brilho por um ponteiro da mãe. A escolha da versão é dinâmica.

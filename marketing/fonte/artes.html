@@ -1,0 +1,34 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Artes do Faísca</title>
+<style>
+@font-face{font-family:Sora;src:url(../../web/node_modules/@fontsource-variable/sora/files/sora-latin-wght-normal.woff2);font-weight:100 800}
+@font-face{font-family:Inter;src:url(../../web/node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2);font-weight:100 900}
+*{box-sizing:border-box;margin:0}body{background:#888;display:flex;flex-wrap:wrap;gap:40px;padding:40px;font-family:Inter}
+.a{position:relative;overflow:hidden;width:1080px;height:1350px;flex:none;color:#fff;background:#0f3d4c}.st{height:1920px}.st .m{top:200px}.q{height:1080px}.l{width:1200px;height:630px}
+.claro{background:#e6edef;color:#0f3d4c}.laranja{background:#ee7c30;color:#0b2a35}.noite{background:#0f2530}
+.m{position:absolute;left:72px;top:68px;display:flex;align-items:center;gap:18px;font:700 40px Sora;letter-spacing:-.01em}.m i{width:62px;height:62px;border-radius:15px;background:#e8742a;display:grid;place-items:center}.laranja .m i{background:#0b303c}.m svg{width:40px}
+h2{position:absolute;left:72px;font:750 104px/1.03 Sora;letter-spacing:-.035em;text-wrap:balance}p{position:absolute;left:72px;font:500 39px/1.38 Inter;letter-spacing:-.01em;text-wrap:pretty}
+img{position:absolute;display:block}.tela{border-radius:22px;box-shadow:0 34px 80px #06202b55,0 0 0 1px #0f3d4c22}.fone{position:absolute;border-radius:70px;padding:15px;background:#071d26;box-shadow:0 40px 90px #06202b66}.fone img{position:static;width:100%;border-radius:56px}
+.somb{filter:drop-shadow(0 26px 34px #04161f66)}
+</style><body>
+<template id="marca"><div class="m"><i><svg viewBox="12 6 42 52"><path d="M36 8 14 36h14l-4 20 24-29H33z" fill="#fff"/></svg></i>Faísca</div></template>
+
+<section class="a" id="feed-1-capa"><h2 style="top:182px;width:900px;font-size:118px">Robótica sem comprar peças.</h2><p style="top:586px;width:400px">Monte o circuito, escreva o código e veja funcionar no navegador.</p><img class="somb" src="telas/rec-semaforo.png" style="width:760px;left:420px;top:500px"></section>
+
+<section class="a claro" id="feed-2-fios"><h2 style="top:182px;width:940px">Fio certo acende. Fio errado, não.</h2><p style="top:500px;width:400px">Protoboard, resistor, LED e placa se comportam como na bancada.</p><p style="top:760px;width:380px">Um guia mostra onde vai cada fio.</p><div class="fone" style="width:500px;left:520px;top:466px"><img src="telas/cel-montagem.png"></div></section>
+
+<section class="a noite" id="feed-3-codigo"><h2 style="top:182px;width:940px">Escreva o código. Veja a luz mudar.</h2><img src="telas/codigo-rec.png" style="width:900px;left:44px;top:452px"><img class="somb" src="telas/rec-semaforo.png" style="width:600px;left:440px;top:790px"></section>
+
+<section class="a laranja" id="feed-4-cofrinho"><h2 style="top:182px;width:940px">Um cofrinho que avisa quanto falta.</h2><p style="top:440px;width:640px">Robótica e educação financeira no mesmo projeto.</p><img class="somb" src="telas/rec-cofrinho.png" style="width:990px;left:45px;top:590px"></section>
+
+<section class="a claro" id="feed-5-missoes"><h2 style="top:170px;font-size:300px;letter-spacing:-.06em;line-height:1;color:#bf5310">256</h2><h2 style="top:462px;font-size:76px;width:900px">missões, da primeira luz ao machine learning</h2><p style="top:654px;width:470px;font-size:35px"><b>110 de robótica</b><br>com Arduino Uno e ESP32</p><p style="top:654px;left:570px;width:480px;font-size:35px"><b>146 de Python</b><br>com dinheiro, dados e modelos</p><img class="tela" src="telas/python.png" style="width:1080px;left:72px;top:842px"></section>
+
+<section class="a" id="feed-6-comece"><h2 style="top:182px;width:940px">Comece pela missão 1.</h2><p style="top:500px;width:380px">No computador ou no celular.</p><p style="top:640px;width:380px">Sem instalar nada e sem precisar criar conta.</p><div class="fone" style="width:530px;left:490px;top:470px"><img src="telas/cel-missoes.png"></div></section>
+
+<section class="a st" id="story-1-semaforo"><h2 style="top:320px;width:960px;font-size:106px">Monte um semáforo hoje, sem comprar nada.</h2><p style="top:784px;width:900px">Ligue os fios, escreva o código e aperte Rodar.</p><img class="somb" src="telas/rec-semaforo.png" style="width:860px;left:110px;top:900px"></section>
+
+<section class="a st laranja" id="story-2-familia"><h2 style="top:320px;width:960px;font-size:106px">Guardar dinheiro também se programa.</h2><p style="top:680px;width:880px">O aluno constrói um cofrinho que soma as moedas e mostra quanto falta para a meta.</p><img class="somb" src="telas/rec-cofrinho.png" style="width:1010px;left:35px;top:880px"></section>
+
+<section class="a q claro" id="quadrado-professores"><h2 style="top:170px;width:940px;font-size:88px">Professor, veja quem travou e onde.</h2><p style="top:392px;width:880px;font-size:36px">Crie a turma, passe o código e acompanhe cada missão.</p><img class="tela" src="telas/turma.png" style="width:936px;left:72px;top:524px"></section>
+
+<section class="a l" id="link-1200x630"><h2 style="top:166px;width:640px;font-size:70px">Robótica, Python e dinheiro na prática.</h2><p style="top:424px;width:470px;font-size:28px">256 missões com circuito, código e desafio, direto no navegador.</p><img class="somb" src="telas/rec-semaforo.png" style="width:500px;left:680px;top:24px"></section>
+<script>for(const a of document.querySelectorAll('.a'))a.prepend(document.getElementById('marca').content.cloneNode(true))</script></body></html>

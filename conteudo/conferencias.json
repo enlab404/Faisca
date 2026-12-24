@@ -1,0 +1,1595 @@
+{
+ "P01": {
+  "saida": "Olá, mundo!\nMeu nome é Ana e eu moro em Recife.\nMeu nome tem 3 letras.",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [],
+   "palavras": [
+    "ANA",
+    "anA"
+   ],
+   "min": 2
+  }
+ },
+ "P03": {
+  "saida": "1 x R$ 10.00\n1 x R$ 5.00\n1 x R$ 2.00\n1 x R$ 0.50\n1 x R$ 0.10\n1 x R$ 0.05",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 8.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P05": {
+  "saida": "13 anos, 4960 dias vividos",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 153.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P07": {
+  "saida": "Média 7.05: aprovado",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 9.9,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P09": {
+  "saida": "   1   2   3   4   5   6   7   8   9  10\n   2   4   6   8  10  12  14  16  18  20\n   3   6   9  12  15  18  21  24  27  30\n   4   8  12  16  20  24  28  32  36  40\n   5  10  15  20  25  30  35  40  45  50",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 3025.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P11": {
+  "saida": "1: chuto 50\n2: chuto 75\n3: chuto 62\n4: chuto 68\n5: chuto 71\n6: chuto 73\nAcertei em 6",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 10.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P13": {
+  "saida": "Quantidade: 7\nTotal: R$ 4.50\nPrimeiras três: [0.5, 1.0, 0.25]\nÚltima: 0.25\nMoedas de 1 real: 3",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 5.0,
+     "tol": 0.011
+    },
+    {
+     "v": 4.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P15": {
+  "saida": "maior 48.0 no dia 2, menor 7.9",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 33.2,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P17": {
+  "saida": "Ame a ema -> True\nSocorram-me, subi no ônibus em Marrocos -> True\nPython -> False",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 108.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P19": {
+  "saida": "[('guardar', 3), ('dinheiro', 1), ('guardado', 1)]\n26 palavras, 22 diferentes",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [],
+   "palavras": [
+    "a"
+   ],
+   "min": 1
+  }
+ },
+ "P21": {
+  "saida": "biscoito P: R$ 4.00 por 100 g\nbiscoito M: R$ 3.60 por 100 g\nbiscoito G: R$ 3.81 por 100 g\nMais barato por grama: biscoito M",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 9.36,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P23": {
+  "saida": "20% e depois 10%: R$ 144.00\n30% de uma vez:   R$ 140.00\nDesconto real: 28%",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 75.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P25": {
+  "saida": "{'vitória': 633, 'empate': 203, 'derrota': 164}",
+  "varia": false,
+  "confere": {
+   "tipo": "faixa",
+   "faixas": [
+    [
+     0.24,
+     0.42
+    ],
+    [
+     24,
+     42
+    ]
+   ]
+  }
+ },
+ "P27": {
+  "saida": "    100 pontos: 3.0000\n  10000 pontos: 3.1428\n 200000 pontos: 3.1382",
+  "varia": false,
+  "confere": {
+   "tipo": "faixa",
+   "faixas": [
+    [
+     0.3,
+     0.36
+    ]
+   ]
+  }
+ },
+ "P29": {
+  "saida": "6765 com 21891 chamadas\n2880067194370816120",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 4613732.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P31": {
+  "saida": "1 Guardei R$ 5\n2 Comprei um lápis",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 6.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P33": {
+  "saida": "{\n  \"dono\": \"Ana\",\n  \"metas\": [\n    {\n      \"nome\": \"bicicle ...\nbicicleta: 25%\nlivro: 100%",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 600.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P35": {
+  "saida": "email  ana@escola.com.br    True\nemail  ana@                 False\ncep    50030-230            True\nvalor  R$ 1.234,50          True\nvalor  R$ 12.34             False",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 12.5,
+     "tol": 0.011
+    },
+    {
+     "v": 8.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P37": {
+  "saida": "Conta: R$ 500.00\nContaComTarifa: R$ 320.00\nPoupanca: R$ 530.84",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 1000.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P39": {
+  "saida": "5 testes passaram",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 200.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P41": {
+  "saida": " 1 meses: juros  10.00, total 510.00\n 6 meses: juros  60.00, total 560.00\n12 meses: juros 120.00, total 620.00",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 8.5,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P43": {
+  "saida": "ano 1: R$ 100 compram o que R$ 95.24 compravam\nano 2: R$ 100 compram o que R$ 90.70 compravam\nano 3: R$ 100 compram o que R$ 86.38 compravam\nano 4: R$ 100 compram o que R$ 82.27 compravam\nano 5: R$ 100 compram o que R$ 78.35 compravam\nGanho real de 8% com inflação de 5%: 2.86%",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 32.58,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P45": {
+  "saida": "[800, 912.0, 1039.68, 1185.24, 1351.17, 1540.33, 1600, 1600, 1600]\nApós 3 meses: +48%",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 1012.26,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P47": {
+  "saida": "Parcela R$ 200.92, total R$ 2411.09\nmês  1: juros  60.00 abate 140.92 resta  1859.08\nmês  6: juros  37.55 abate 163.37 resta  1088.44\nmês 12: juros   5.85 abate 195.07 resta     0.00",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 2834.28,
+     "tol": 0.011
+    },
+    {
+     "v": 2411.09,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P49": {
+  "saida": "necessidades  R$ 1340.00   74%  (guia 50%)\ndesejos       R$  260.00   14%  (guia 30%)\nfuturo        R$  200.00   11%  (guia 20%)",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 265.0,
+     "tol": 0.011
+    },
+    {
+     "v": 3180.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P51": {
+  "saida": "vídeo    R$  478.80/ano  R$  3.32 por uso\nmúsica   R$  262.80/ano  R$  0.36 por uso\njogo     R$  358.80/ano  R$ 29.90 por uso  <- vale rever\nnuvem    R$  118.80/ano  R$  0.33 por uso\nTotal no ano: R$ 1219.20",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 717.6,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P53": {
+  "saida": "[ 36.   35.5  80.  120. ] 271.5\nCom 10% de desconto: [ 10.8   31.95   7.2  108.  ]\nAcima de 30: [ 35.5 120. ]\n[[ 1  2  3  4]\n [ 5  6  7  8]\n [ 9 10 11 12]]\nSoma por coluna: [15 18 21 24]",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 12.0,
+     "tol": 0.011
+    },
+    {
+     "v": 28.4,
+     "tol": 0.011
+    },
+    {
+     "v": 8.0,
+     "tol": 0.011
+    },
+    {
+     "v": 96.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P55": {
+  "saida": "   dia   categoria  valor\n0    1      lanche   12.5\n1    1  transporte    9.0\n2    2      lanche    8.0\nLinhas e colunas: (6, 3)\ncount     6.00\nmean     14.00\nstd       8.32\nmin       8.00\n25%       9.00\n50%      10.75\n75%      14.75\nmax      30.00\nName: valor, dtype: float64",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 3.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P57": {
+  "saida": "            total  media  vezes  parte\ncategoria                             \nlazer        52.0   26.0      2  0.491\nlanche       36.0   12.0      3  0.340\ntransporte   18.0    9.0      2  0.170",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 12.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P59": {
+  "saida": "   id categoria  valor  estimado\n0   1    lanche   12.0     False\n1   2    lanche   10.0     False\n3   3     lazer   40.0      True\n4   4     lazer   40.0     False\n5   5    lanche   14.0     False\n1 repetida, 1 estimado",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 116.0,
+     "tol": 0.011
+    },
+    {
+     "v": 76.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P61": {
+  "saida": "   codigo        nome  qtd     _merge\n0      10  brigadeiro    2       both\n1      11        bolo    1       both\n2      10  brigadeiro    5       both\n3      99         NaN    1  left_only\nLucro conhecido: R$ 16.10",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [],
+   "palavras": [
+    "suco"
+   ],
+   "min": 1
+  }
+ },
+ "P63": {
+  "saida": "Total: 271",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 63.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P65": {
+  "saida": "Correlação sorvete x afogamento: 0.67\nSó em dias de 27 a 29 graus: -0.07",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 11.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P67": {
+  "saida": "mes         jan  fev  mar  total\ncategoria                       \nlanche       35   30   10     75\nlazer        40    0   60    100\ntransporte    0   45   45     90\ntotal        75   75  115    265",
+  "varia": false,
+  "confere": {
+   "tipo": "faixa",
+   "faixas": [
+    [
+     53,
+     53.4
+    ],
+    [
+     0.53,
+     0.534
+    ]
+   ]
+  }
+ },
+ "P69": {
+  "saida": "Verdade: 31.5% poupam\n200 sorteados: 27.5%\n2000 só do turno A: 61.4%",
+  "varia": false,
+  "confere": {
+   "tipo": "faixa",
+   "faixas": [
+    [
+     22,
+     30
+    ],
+    [
+     0.22,
+     0.3
+    ]
+   ]
+  }
+ },
+ "P71": {
+  "saida": "melhor reta: custo = 0.97 * horas + 0.11 (erro 0.0167)\n8 horas -> R$ 7.87",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 2.74,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P73": {
+  "saida": "kWh = 0.179 * temperatura + (-3.052)\n25 °C -> 1.43 kWh\n35 °C -> 3.22 kWh\nPara o ESP32:\nconst float A = 0.1791f, B = -3.0520f;",
+  "varia": false,
+  "confere": {
+   "tipo": "faixa",
+   "faixas": [
+    [
+     3,
+     3.12
+    ]
+   ]
+  }
+ },
+ "P75": {
+  "saida": "média      MAE  257.2  RMSE  294.8  R2 -0.07\nregressão  MAE   81.1  RMSE   97.3  R2  0.88",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 81.1,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P77": {
+  "saida": "grau  1: treino 0.60 teste 0.54\ngrau  3: treino 0.26 teste 0.31\ngrau 12: treino 0.20 teste 8.14",
+  "varia": false,
+  "confere": {
+   "tipo": "faixa",
+   "faixas": [
+    [
+     0.2,
+     0.3
+    ]
+   ]
+  }
+ },
+ "P79": {
+  "saida": "sem padronizar: 54%\ncom padronizar: 95%",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 0,
+     "tol": 0.011
+    },
+    {
+     "v": 0,
+     "tol": 0.011
+    },
+    {
+     "v": 1,
+     "tol": 0.011
+    },
+    {
+     "v": 1,
+     "tol": 0.011
+    }
+   ],
+   "palavras": []
+  }
+ },
+ "P81": {
+  "saida": "('vermelho', 0.6666666666666666)\n('verde', 0.6666666666666666)",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [],
+   "palavras": [
+    "não sei"
+   ],
+   "min": 1
+  }
+ },
+ "P83": {
+  "saida": "acurácia 91.2%\n[[16  4  0  0]\n [ 2 18  0  0]\n [ 0  0 19  1]\n [ 0  0  0 20]]\nO cofre registrou +80 centavos de diferença",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 0.8,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P85": {
+  "saida": "1 depósitos, 2 imprevistos: 6% de chance\n4 depósitos, 1 imprevistos: 50% de chance\n8 depósitos, 0 imprevistos: 97% de chance\nprevisto 70%, ocorreu 72%",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 7.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P87": {
+  "saida": "SUPERMERC. CENTRAL   mercado     79%\nCORRIDA APP 23H      transporte  79%\nINGRESSOS CINE       lazer       81%",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [],
+   "palavras": [
+    "revisar"
+   ],
+   "min": 1
+  }
+ },
+ "P89": {
+  "saida": "logística   86.0% ± 2.8%  [0.82 0.84 0.86 0.88 0.9 ]\n5 vizinhos  87.6% ± 3.9%  [0.82 0.86 0.88 0.88 0.94]\n30 sorteios simples: de 74% a 94%",
+  "varia": false,
+  "confere": {
+   "tipo": "guiado"
+  }
+ },
+ "P91": {
+  "saida": "k=2: silhueta 0.52\nk=3: silhueta 0.70\nk=4: silhueta 0.56\nk=5: silhueta 0.44\n       lazer  poupanca\ngrupo                 \n0       25.0      45.0\n1       60.0      14.0\n2       20.0      11.0",
+  "varia": false,
+  "confere": {
+   "tipo": "guiado"
+  }
+ },
+ "P93": {
+  "saida": "              valor  hora   nota  alerta\nalmoço         38.0  13.0  0.251   False\nloja às 3h30  950.0   3.5 -0.079    True\nlanche às 3h   45.0   3.0  0.070   False",
+  "varia": false,
+  "confere": {
+   "tipo": "guiado"
+  }
+ },
+ "P95": {
+  "saida": "correlação com o real: 0.996\nerro do modelo: 0.821\nerro de repetir ontem: 0.815\nacertou a direção: 49%",
+  "varia": false,
+  "confere": {
+   "tipo": "guiado"
+  }
+ },
+ "P97": {
+  "saida": "E            aprendeu em 6 voltas\nOU           aprendeu em 4 voltas\nOU exclusivo não aprendeu (4 erros na última volta)",
+  "varia": true,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 0,
+     "tol": 0.011
+    },
+    {
+     "v": 1,
+     "tol": 0.011
+    },
+    {
+     "v": 1,
+     "tol": 0.011
+    },
+    {
+     "v": 0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": []
+  }
+ },
+ "P99": {
+  "saida": "0 1 1 0 Resposta arvore(float sombra_ms, float brilho) {\n  if (sombra_ms <= 24.70f) {\n    if (brilho <= 1519.02f) {\n      if (sombra_ms <= 21.05f) {\n        return {10, 1.00f};\n      } else {\n        return {25, 0.62f};\n      }\n    } else {\n      if (sombra_ms <= 21.89f) {\n        return {25, 0.94f};\n      } else {\n        return {50, 0.91f};\n      }\n    }\n  } else {\n    return {100, 1.00f};\n  }\n}",
+  "varia": false,
+  "confere": {
+   "tipo": "faixa",
+   "faixas": [
+    [
+     0.9,
+     1
+    ],
+    [
+     90,
+     100
+    ],
+    [
+     216,
+     240
+    ]
+   ]
+  }
+ },
+ "P02": {
+  "saida": "Total: R$ 37.00\nPara 2 pessoas: R$ 18.50 cada",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 13.57,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P04": {
+  "saida": "  0 °C =  32.0 °F (volta: 0)\n 25 °C =  77.0 °F (volta: 25)\n 37 °C =  98.6 °F (volta: 37)\n100 °C = 212.0 °F (volta: 100)",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 298.15,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P06": {
+  "saida": "7 -> ímpar e positivo\n-4 -> par e negativo\n0 -> zero\n12 -> par e positivo",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [],
+   "palavras": [
+    "True",
+    "False",
+    "False"
+   ],
+   "min": 3
+  }
+ },
+ "P08": {
+  "saida": "gato123: 1/4. Falta: ['12 ou mais letras', 'tem maiúscula', 'tem símbolo']\nCavalo-Azul-Come-7-Pipas: 4/4. Falta: nada",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 208827064576,
+     "tol": 0.011
+    }
+   ],
+   "palavras": []
+  }
+ },
+ "P10": {
+  "saida": "3 guarda\n5 revisa\n6 guarda\n9 guarda\n10 revisa\n12 guarda\n15 guarda e revisa",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 484.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P12": {
+  "saida": "13 semanas, com R$ 365.00",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 11.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P14": {
+  "saida": "compra arroz, sobram R$ 22.50\ncompra caderno, sobram R$ 8.50\ncompra adesivos, sobram R$ 2.50\nadia chocolate",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 7.4,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P16": {
+  "saida": "([8, 12, 17, 25, 31, 39], 14)\n([8, 12, 17, 25, 31, 39], 5)",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 39.0,
+     "tol": 0.011
+    },
+    {
+     "v": 31.0,
+     "tol": 0.011
+    },
+    {
+     "v": 25.0,
+     "tol": 0.011
+    },
+    {
+     "v": 17.0,
+     "tol": 0.011
+    },
+    {
+     "v": 12.0,
+     "tol": 0.011
+    },
+    {
+     "v": 8.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P18": {
+  "saida": "Jxdugh U$ 10 sru vhpdqd\nGuarde R$ 10 por semana",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [],
+   "palavras": [
+    "Poupanca"
+   ],
+   "min": 1
+  }
+ },
+ "P20": {
+  "saida": "81 90000-2222\nnão encontrado\nBia   81 90000-1111\nCaio  81 90000-2222\nDuda  81 90000-3333",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 81.0,
+     "tol": 0.011
+    },
+    {
+     "v": 90000.0,
+     "tol": 0.011
+    },
+    {
+     "v": -2222.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P22": {
+  "saida": "Só Ana tem: [7, 15]\nAna pode receber: []\nBeto pode receber: [7, 15]",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 13.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P24": {
+  "saida": "'R$ 1.250,90' -> 1250.9\n'15' -> 15.0\n'abc' -> None\n'-3' -> None\n'' -> None",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 1265.9,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P26": {
+  "saida": " 2   2.7% ###\n 3   5.3% #####\n 4   8.7% #########\n 5  11.4% ###########\n 6  13.7% ##############\n 7  16.8% #################\n 8  14.5% ###############\n 9  10.8% ###########\n10   8.0% ########\n11   5.6% ######\n12   2.6% ###",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 6.0,
+     "tol": 0.011
+    },
+    {
+     "v": 16.7,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P28": {
+  "saida": "[2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47]\n9592 primos até 100 mil",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 3.0,
+     "tol": 0.011
+    },
+    {
+     "v": 5.0,
+     "tol": 0.011
+    },
+    {
+     "v": 5.0,
+     "tol": 0.011
+    },
+    {
+     "v": 7.0,
+     "tol": 0.011
+    },
+    {
+     "v": 11.0,
+     "tol": 0.011
+    },
+    {
+     "v": 13.0,
+     "tol": 0.011
+    },
+    {
+     "v": 17.0,
+     "tol": 0.011
+    },
+    {
+     "v": 19.0,
+     "tol": 0.011
+    },
+    {
+     "v": 29.0,
+     "tol": 0.011
+    },
+    {
+     "v": 31.0,
+     "tol": 0.011
+    },
+    {
+     "v": 41.0,
+     "tol": 0.011
+    },
+    {
+     "v": 43.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P30": {
+  "saida": "['jogo', 'livro']\n{'ônibus': 9.45, 'lanche': 15.23, 'jogo': 41.9, 'livro': 26.25, 'bala': 2.1}\nGastos pequenos somam R$ 25.50",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 1.0,
+     "tol": 0.011
+    },
+    {
+     "v": 9.0,
+     "tol": 0.011
+    },
+    {
+     "v": 25.0,
+     "tol": 0.011
+    },
+    {
+     "v": 49.0,
+     "tol": 0.011
+    },
+    {
+     "v": 81.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P32": {
+  "saida": "{'transporte': 18.0, 'lanche': 12.5, 'lazer': 30.0}",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 1.0,
+     "tol": 0.011
+    },
+    {
+     "v": 21.5,
+     "tol": 0.011
+    },
+    {
+     "v": 2.0,
+     "tol": 0.011
+    },
+    {
+     "v": 9.0,
+     "tol": 0.011
+    },
+    {
+     "v": 3.0,
+     "tol": 0.011
+    },
+    {
+     "v": 30.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P34": {
+  "saida": "luz: atrasada 10 dias, +R$ 3.27\ncelular: vence HOJE\ninternet: vence em 2 dias",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 10.5,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P36": {
+  "saida": "Ana: R$ 25.50 (26%)\nRecusado: saldo insuficiente",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 2550.0,
+     "tol": 0.011
+    },
+    {
+     "v": 450.0,
+     "tol": 0.011
+    },
+    {
+     "v": -1000.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P38": {
+  "saida": "a: _ _ _ a _ a   vidas 6\ne: _ e _ a _ a   vidas 6\ns: _ e s a _ a   vidas 6\nx: _ e s a _ a   vidas 5\nm: m e s a _ a   vidas 5\nd: m e s a d a   vidas 5\nganhou",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 8.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P40": {
+  "saida": "4 leituras boas, 1 descartada\nTemperatura média: 25.07 °C",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 6000.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P42": {
+  "saida": "Após 60 meses: 2200.00 e 3281.03",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 36.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P44": {
+  "saida": " 6 meses: R$ 197.51 por mês (confere: 1200.00)\n12 meses: R$  97.28 por mês (confere: 1200.00)\n24 meses: R$  47.18 por mês (confere: 1200.00)",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 15.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P46": {
+  "saida": "rendendo 0.5%: parcelas valem 973.04 -> à vista\nrendendo 1.0%: parcelas valem 947.13 -> à vista\nrendendo 3.0%: parcelas valem 853.02 -> parcelado",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 1.96,
+     "tol": 0.011
+    }
+   ],
+   "palavras": []
+  }
+ },
+ "P48": {
+  "saida": "SAC  : 1ª 266.67, última 168.33, juros 3050.00\nPrice: 1ª 222.44, última 222.44, juros 3346.67",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 28.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P50": {
+  "saida": "0 meses de reserva: aguenta 17% dos anos\n1 meses de reserva: aguenta 55% dos anos\n3 meses de reserva: aguenta 98% dos anos\n6 meses de reserva: aguenta 100% dos anos",
+  "varia": false,
+  "confere": {
+   "tipo": "faixa",
+   "faixas": [
+    [
+     1500,
+     3000
+    ]
+   ]
+  }
+ },
+ "P52": {
+  "saida": "chuveiro          82.5 kWh  R$  78.38   60%\ngeladeira         36.0 kWh  R$  34.20   26%\nTV                12.0 kWh  R$  11.40    9%\n5 lâmpadas LED     6.8 kWh  R$   6.41    5%\ncarregador         0.9 kWh  R$   0.85    1%\nTotal: 138.2 kWh, R$ 131.24",
+  "varia": false,
+  "confere": {
+   "tipo": "faixa",
+   "faixas": [
+    [
+     25.5,
+     26.6
+    ]
+   ]
+  }
+ },
+ "P54": {
+  "saida": "pessimista -31, típico 65, otimista 152\nNo vermelho: 20%",
+  "varia": false,
+  "confere": {
+   "tipo": "faixa",
+   "faixas": [
+    [
+     60,
+     70
+    ]
+   ]
+  }
+ },
+ "P56": {
+  "saida": "   produto  preco  nota\n1  mochila  129.0   4.7\n2  caderno   18.5   4.5\n   produto  preco  nota\n4    tênis  210.0   4.8\n1  mochila  129.0   4.7\ntênis",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [],
+   "palavras": [
+    "caderno"
+   ],
+   "min": 1
+  }
+ },
+ "P58": {
+  "saida": "      original   valor\n0  R$ 1.250,90  1250.9\n1        35,00    35.0\n2        12,5     12.5\n3       grátis     NaN\n4         R$ 8     8.0\nSoma: 1306.4 | vazios: 1",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 0.0,
+     "tol": 0.011
+    },
+    {
+     "v": 1306.4,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P60": {
+  "saida": "mes\n2026-01    115\n2026-02    150\nFreq: M, Name: valor, dtype: int64\nMédia no fim de semana: 61.67\nMédia nos outros dias: 26.67",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 10.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P62": {
+  "saida": "",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 150.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P64": {
+  "saida": "média 2565, mediana 2064\nAbaixo da média: 64%",
+  "varia": false,
+  "confere": {
+   "tipo": "guiado"
+  }
+ },
+ "P66": {
+  "saida": "Limite: R$ 46.50\n      item  valor\n4  remédio   92.0\n8      pão  800.0",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 108.83,
+     "tol": 0.011
+    },
+    {
+     "v": 20.83,
+     "tol": 0.011
+    }
+   ],
+   "palavras": []
+  }
+ },
+ "P68": {
+  "saida": "Início 25.7, fim 33.5",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 6.0,
+     "tol": 0.011
+    },
+    {
+     "v": 29.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P70": {
+  "saida": "RELATÓRIO DE NOVEMBRO: R$ 1963.95 gastos,\n-4.0% em relação a outubro.\nMaior aumento: mercado (R$ +284.03).\nmes             10       11   mudou\ncategoria                          \ncontas      583.16   270.53 -312.63\nlazer       330.01   326.75   -3.26\nmercado     846.93  1130.96  284.03\ntransporte  284.75   235.71  -49.04",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 65.96,
+     "tol": 0.011
+    },
+    {
+     "v": 65.46,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P72": {
+  "saida": "taxa 0.001,  100 passos: a=0.907 erro=0.0424\ntaxa 0.02,  100 passos: a=0.954 erro=0.017\ntaxa 0.02, 3000 passos: a=0.966 erro=0.0166\ntaxa 0.08,  100 passos: a=-1.65e+19 erro=1.88e+39",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 0.06,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P74": {
+  "saida": "profundidade None: treino 0.00, teste 2.07\nprofundidade 3: treino 1.33, teste 1.94",
+  "varia": false,
+  "confere": {
+   "tipo": "faixa",
+   "faixas": [
+    [
+     1.4,
+     1.55
+    ]
+   ]
+  }
+ },
+ "P76": {
+  "saida": "pessoas       +22.13 reais por unidade\ntemperatura   +2.96 reais por unidade\ndias_em_casa  +1.57 reais por unidade\nPrevisão: R$ 235.73",
+  "varia": false,
+  "confere": {
+   "tipo": "faixa",
+   "faixas": [
+    [
+     51.5,
+     54.5
+    ]
+   ]
+  }
+ },
+ "P78": {
+  "saida": "[1150. 1575.]\n['onehotencoder__bairro_Centro' 'onehotencoder__bairro_Praia'\n 'onehotencoder__bairro_Serra' 'remainder__metros']",
+  "varia": false,
+  "confere": {
+   "tipo": "guiado"
+  }
+ },
+ "P80": {
+  "saida": "acerto no teste: 94%\nmoeda (26.1 ms, 1480): 100\n(21 ms, 1500) ser de 10: 40%\n(21 ms, 1500) ser de 25: 60%\n(21 ms, 1500) ser de 50: 0%\n(21 ms, 1500) ser de 100: 0%",
+  "varia": false,
+  "confere": {
+   "tipo": "guiado"
+  }
+ },
+ "P82": {
+  "saida": "|--- essencial <= 0.50\n|   |--- class: desejo\n|--- essencial >  0.50\n|   |--- preco <= 220.00\n|   |   |--- class: necessidade\n|   |--- preco >  220.00\n|   |   |--- pode_esperar <= 0.50\n|   |   |   |--- class: necessidade\n|   |   |--- pode_esperar >  0.50\n|   |   |   |--- class: planejar\n\nÓculos novos, R$ 600: planejar",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [],
+   "palavras": [
+    "desejo"
+   ],
+   "min": 1
+  }
+ },
+ "P84": {
+  "saida": "sempre 'não': acerta 98.4%, pega 0 golpes\nlimite 0.3: precisão 4%, recall 100%, custo 1772\nlimite 0.5: precisão 25%, recall 94%, custo 1226\nlimite 0.7: precisão 92%, recall 54%, custo 7604",
+  "varia": false,
+  "confere": {
+   "tipo": "faixa",
+   "faixas": [
+    [
+     0.399,
+     0.551
+    ]
+   ]
+  }
+ },
+ "P86": {
+  "saida": "89% golpe: confirme a senha para receber o prêmio\n12% golpe: amanhã a aula começa mais cedo\n47% golpe: parabéns pela nota",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [],
+   "palavras": [
+    "pix",
+    "prêmio",
+    "link",
+    "clique",
+    "confirme",
+    "urgente"
+   ],
+   "min": 2
+  }
+ },
+ "P88": {
+  "saida": "1 árvore:    82.0%\n5 árvores: 84.3%\n200 árvores: 91.7%\nimportância: [0.13 0.06 0.22 0.23 0.05 0.05 0.05 0.2 ]",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 4.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P90": {
+  "saida": "melhor: {'max_depth': 10, 'min_samples_leaf': 5}\nvalidação 82.0%\nteste: afinada 85.5%, padrão 81.5%",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 3125.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P92": {
+  "saida": "de 64 colunas para 2\nvariação mantida: 44%",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 15.0,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P94": {
+  "saida": "semana passada: erro R$ 5.15\nmodelo:         erro R$ 3.22",
+  "varia": false,
+  "confere": {
+   "tipo": "guiado"
+  }
+ },
+ "P96": {
+  "saida": "capacidade + bairro    aprova, entre os capazes: grupo 0 99%, grupo 1 66%\ncapacidade             aprova, entre os capazes: grupo 0 100%, grupo 1 100%",
+  "varia": false,
+  "confere": {
+   "tipo": "saida",
+   "numeros": [
+    {
+     "v": 0.5,
+     "tol": 0.011
+    },
+    {
+     "v": 0.18,
+     "tol": 0.011
+    }
+   ],
+   "palavras": [],
+   "min": 0
+  }
+ },
+ "P98": {
+  "saida": "imagens de treino: 1347\nacerto no teste: 97.3%\nmaior confusão: 8 lido como 1, 2 vezes\nparâmetros: 2410",
+  "varia": false,
+  "confere": {
+   "tipo": "faixa",
+   "faixas": [
+    [
+     0.93,
+     1
+    ],
+    [
+     93,
+     100
+    ]
+   ]
+  }
+ },
+ "P100": {
+  "saida": "dobrar a metade: erro médio R$ 41.63\nmodelo:          erro médio R$ 25.47\nPrevisão: R$ 841 (margem de R$ 35)\nDeve fechar no azul, com folga.",
+  "varia": false,
+  "confere": {
+   "tipo": "guiado"
+  }
+ }
+}

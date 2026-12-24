@@ -1,0 +1,60 @@
+{
+  "$schema": "./node_modules/@angular/service-worker/config/schema.json",
+  "index": "/index.html",
+  "navigationUrls": [
+    "/**",
+    "!/**/*.*",
+    "!/api/**"
+  ],
+  "assetGroups": [
+    {
+      "name": "app",
+      "installMode": "prefetch",
+      "resources": {
+        "files": [
+          "/index.html",
+          "/manifest.webmanifest",
+          "/*.css",
+          "/*.js",
+          "/celular.html",
+          "/icone*"
+        ]
+      }
+    },
+    {
+      "name": "midia",
+      "installMode": "lazy",
+      "updateMode": "prefetch",
+      "resources": {
+        "files": [
+          "/media/**",
+          "/imagens/**",
+          "/fontes/**"
+        ]
+      }
+    },
+    {
+      "name": "python",
+      "installMode": "lazy",
+      "updateMode": "lazy",
+      "resources": {
+        "files": [
+          "/pyodide/**"
+        ]
+      }
+    }
+  ],
+  "dataGroups": [
+    {
+      "name": "figuras",
+      "urls": [
+        "/api/figuras/**"
+      ],
+      "cacheConfig": {
+        "maxSize": 80,
+        "maxAge": "60d",
+        "strategy": "performance"
+      }
+    }
+  ]
+}

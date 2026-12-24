@@ -1,0 +1,810 @@
+# Orientação a objetos, parte 2 (Python). O formato está explicado em objetos_pilares.yml.
+trilha: python
+titulo: "Objetos na prática: relações e projeto"
+texto: "Operadores, tipos genéricos, composição, herança múltipla, SOLID e padrões de projeto. Termina com um banco completo."
+missoes:
+- id: O11
+  titulo: Ensinar o + a somar dinheiro
+  tema: sobrecarga de operadores
+  campos:
+    Métodos especiais: "__add__ é o +, __sub__ o -, __mul__ o *, __eq__ o ==, __lt__ o <, __str__ o texto do print, __len__ o len()."
+  teoria: |
+    Quando o Python encontra a + b, ele chama a.__add__(b). Escrevendo esse método, você ensina o operador a trabalhar com a sua classe.
+
+    Isso é polimorfismo por sobrecarga: o mesmo símbolo, um significado para cada tipo. Use quando o sentido for óbvio. Somar dinheiro é claro; somar dois robôs, ninguém sabe o que é.
+
+    Quando o outro valor não serve, devolva NotImplemented. O Python tenta o caminho inverso e, se nada funcionar, dá um erro claro.
+  codigo: |
+    # O11 - Ensinar o + a somar dinheiro
+    from functools import total_ordering
+
+    @total_ordering                          # cria >, <= e >= a partir de == e <
+    class Dinheiro:
+        def __init__(self, centavos):
+            self.centavos = centavos
+
+        def __add__(self, outro):
+            if not isinstance(outro, Dinheiro):
+                return NotImplemented
+            return Dinheiro(self.centavos + outro.centavos)
+
+        def __mul__(self, vezes):
+            return Dinheiro(self.centavos * vezes)
+
+        def __eq__(self, outro):
+            return isinstance(outro, Dinheiro) and self.centavos == outro.centavos
+
+        def __lt__(self, outro):
+            return self.centavos < outro.centavos
+
+        def __str__(self):
+            return f"R$ {self.centavos // 100},{self.centavos % 100:02}"
+
+    lanche, suco = Dinheiro(1250), Dinheiro(750)
+    print("Soma:", lanche + suco)
+    print("Três sucos:", suco * 3)
+    print("Lanche custa mais?", lanche > suco)
+    try:
+        lanche + 5
+    except TypeError:
+        print("Dinheiro não soma com número solto")
+  como: |
+    lanche + suco devolve um Dinheiro novo e não muda nenhum dos dois, como acontece com os números. Guardar centavos inteiros evita os erros de arredondamento dos decimais.
+  desafio: "Crie DinheiroCompleto, filha de Dinheiro, com o operador de menos. Mostre 20,00 menos 6,50."
+  criterio: aparece R$ 13,50.
+  numeros: [13.5]
+  solucao: |
+    class DinheiroCompleto(Dinheiro):
+        def __sub__(self, outro):
+            return DinheiroCompleto(self.centavos - outro.centavos)
+
+    print(DinheiroCompleto(2000) - DinheiroCompleto(650))
+  pergunta: "Qual método o Python chama em a + b?"
+  alternativas:
+  - "a.__add__(b)"
+  - "a.soma(b)"
+  - "b.__init__(a)"
+  porque: Cada operador tem um método especial. Se a não souber somar, o Python ainda tenta b.__radd__(a).
+
+- id: O12
+  titulo: Um nome, várias versões
+  tema: sobrecarga de funções em Python
+  campos:
+    Compare: "C++ escolhe a versão ao compilar, por todos os parâmetros. singledispatch escolhe ao rodar, só pelo primeiro."
+  teoria: |
+    Em C++ e Java você pode ter várias funções com o mesmo nome e parâmetros diferentes. Em Python, não: a segunda definição apaga a primeira.
+
+    Há dois jeitos de chegar perto. Se muda a quantidade de parâmetros, use valores padrão. Se muda o tipo, use singledispatch, que guarda uma versão para cada tipo e escolhe olhando o primeiro argumento.
+
+    Existe também typing.overload, mas ele só informa os tipos às ferramentas de conferência; ao rodar, continua valendo uma função só.
+  codigo: |
+    # O12 - Um nome, várias versões
+    from functools import singledispatch
+
+    def area(lado):
+        return lado * lado
+
+    def area(base, altura):                  # apaga a de cima
+        return base * altura
+
+    try:
+        print(area(4))
+    except TypeError:
+        print("A primeira area não existe mais")
+
+    def area(base, altura=None):             # jeito Python: valor padrão
+        return base * (base if altura is None else altura)
+
+    print("Áreas:", area(4), area(4, 6))
+
+    @singledispatch
+    def descreve(x):                         # quando nenhum tipo combina
+        return f"algo: {x}"
+
+    @descreve.register
+    def _(x: int):
+        return f"inteiro {x}"
+
+    @descreve.register
+    def _(x: list):
+        return f"lista com {len(x)} itens"
+
+    for valor in (42, [1, 2, 3], 2.5):
+        print(descreve(valor))
+  como: |
+    O nome _ não importa: quem registra a versão é o decorador, que lê o tipo escrito depois dos dois-pontos. O 2.5 não tem versão própria e cai na geral.
+  desafio: "Registre uma versão de descreve para dicionários, que diga quantas chaves há. Teste com um dicionário de 5 chaves."
+  criterio: "aparece um texto com a palavra chaves e o número 5."
+  numeros: [5]
+  palavras: [chaves]
+  solucao: |
+    @descreve.register
+    def _(x: dict):
+        return f"dicionário com {len(x)} chaves"
+
+    print(descreve({"a": 1, "b": 2, "c": 3, "d": 4, "e": 5}))
+  pergunta: O que acontece ao definir duas funções com o mesmo nome em Python?
+  alternativas:
+  - Só a última fica valendo
+  - O Python escolhe pela quantidade de parâmetros
+  - As duas são executadas
+  porque: O nome passa a apontar para a função nova. A escolha automática por parâmetros existe em C++, não aqui.
+
+- id: O13
+  titulo: Uma pilha para qualquer coisa
+  tema: genéricos, ou polimorfismo paramétrico
+  campos:
+    Palavras novas: "Genérico: classe ou função com um tipo em aberto. T: o apelido desse tipo."
+  teoria: |
+    Uma pilha de pratos e uma pilha de livros funcionam do mesmo jeito: o último que entra é o primeiro que sai. O código da pilha não depende do que se guarda.
+
+    Isso é polimorfismo paramétrico: o tipo vira um parâmetro. Pilha[int] é lida como pilha de inteiros.
+
+    Em Python essa marca é uma promessa para quem lê e para as ferramentas; ao rodar, ninguém confere. Em C++, o template faz o compilador gerar uma versão para cada tipo e recusar o que não combina.
+  codigo: |
+    # O13 - Uma pilha para qualquer coisa
+    from typing import Generic, TypeVar
+
+    T = TypeVar("T")
+
+    class Pilha(Generic[T]):
+        def __init__(self) -> None:
+            self._itens: list[T] = []
+
+        def poe(self, item: T) -> None:
+            self._itens.append(item)
+
+        def tira(self) -> T:
+            return self._itens.pop()
+
+        def topo(self) -> T:
+            return self._itens[-1]
+
+        def __len__(self) -> int:
+            return len(self._itens)
+
+    notas: Pilha[int] = Pilha()
+    for n in (70, 85, 100):
+        notas.poe(n)
+    print("Saiu", notas.tira(), "e o topo agora é", notas.topo())
+
+    notas.poe("texto")                       # o Python deixa; o mypy avisaria
+    print("Tamanho:", len(notas), "topo:", notas.topo())
+  como: |
+    A classe não usa nada específico de número, por isso serve para tudo. O texto entrou em uma pilha de inteiros sem erro, o que mostra que a dica de tipo não é conferida ao rodar.
+  desafio: Crie uma pilha de textos, ponha vermelho, amarelo e verde, tire um e mostre quem saiu e quem ficou no topo.
+  criterio: saiu verde e o topo é amarelo.
+  palavras: [verde, amarelo]
+  solucao: |
+    cores: Pilha[str] = Pilha()
+    for cor in ("vermelho", "amarelo", "verde"):
+        cores.poe(cor)
+    print("Saiu", cores.tira(), "e o topo é", cores.topo())
+  pergunta: O que muda entre Pilha[int] e Pilha[str]?
+  alternativas:
+  - Só o tipo guardado; o código da pilha é o mesmo
+  - A ordem em que os itens saem
+  - Pilha[str] precisa herdar de Pilha[int]
+  porque: O tipo é um parâmetro. É isso que o nome paramétrico quer dizer.
+
+- id: O14
+  titulo: Quem tem, quem usa, quem é
+  tema: associação, agregação e composição
+  campos:
+    Resumo: "Herança: é um. Composição: tem, e a parte nasce e acaba com o todo. Agregação: reúne, mas as partes vivem sozinhas. Associação: um usa ou conhece o outro."
+  teoria: |
+    Objetos trabalham juntos, e o tipo de ligação muda o projeto. Na composição, a parte pertence ao todo: o carro cria o próprio motor. Na agregação, o todo só reúne: a frota junta carros que já existiam e continuam existindo se ela acabar.
+
+    Na associação, um objeto conhece ou usa o outro por um tempo: o motorista dirige o carro, sem ser dono dele.
+
+    Uma pergunta ajuda: se eu apagar o todo, a parte ainda faz sentido? Se não, é composição. Se sim, é agregação.
+  codigo: |
+    # O14 - Quem tem, quem usa, quem é
+    class Motor:
+        def __init__(self, cavalos):
+            self.cavalos = cavalos
+
+    class Carro:
+        def __init__(self, nome, cavalos):
+            self.nome = nome
+            self.motor = Motor(cavalos)       # composição: nasce com o carro
+
+    class Frota:
+        def __init__(self, carros):
+            self.carros = list(carros)        # agregação: já existiam
+
+        def potencia(self):
+            return sum(c.motor.cavalos for c in self.carros)
+
+    class Motorista:
+        def __init__(self, nome):
+            self.nome = nome
+
+        def dirige(self, carro):              # associação: só usa
+            return f"{self.nome} dirige o {carro.nome}"
+
+    fusca, uno = Carro("Fusca", 46), Carro("Uno", 75)
+    frota = Frota([fusca, uno])
+    print("Potência da frota:", frota.potencia())
+    print(Motorista("Duda").dirige(uno))
+
+    del frota                                 # a frota acabou, os carros não
+    print("O", fusca.nome, "ainda tem", fusca.motor.cavalos, "cavalos")
+  como: |
+    A frota pergunta a potência aos motores passando pelos carros. Quando frota é apagada, fusca e uno continuam porque ainda há nomes apontando para eles.
+  desafio: Crie um carro Van com 120 cavalos, monte uma nova frota com os três carros e mostre a potência total.
+  criterio: a potência total é 241.
+  numeros: [241]
+  solucao: |
+    van = Carro("Van", 120)
+    print("Nova frota:", Frota([fusca, uno, van]).potencia())
+  pergunta: Uma casa e seus cômodos formam qual relação?
+  alternativas:
+  - Composição, porque o cômodo não existe sem a casa
+  - Herança, porque o cômodo é uma casa
+  - Associação, porque a casa só conhece o cômodo por um tempo
+  porque: O cômodo é parte da casa e acaba com ela.
+
+- id: O15
+  titulo: Montar em vez de herdar
+  tema: composição no lugar da herança
+  campos:
+    Regra prática: "Prefira composição. Use herança quando “é um” for verdade e a filha puder substituir a mãe em tudo."
+  teoria: |
+    Imagine robôs que andam ou voam e que falam ou apitam. Com herança, seriam quatro classes: RoboQueAndaEFala, RoboQueVoaEApita e assim por diante. Com mais uma opção de cada, viram nove.
+
+    Com composição, cada habilidade é um objeto, e o robô recebe as que precisa. As opções somam em vez de multiplicar.
+
+    Outra vantagem: a peça pode ser trocada com o programa rodando. Um objeto não muda de classe mãe no meio do caminho, mas pode trocar de roda por hélice.
+  codigo: |
+    # O15 - Montar em vez de herdar
+    class Rodas:
+        def move(self):
+            return "rolou 10 metros"
+
+    class Pernas:
+        def move(self):
+            return "caminhou 4 metros"
+
+    class Voz:
+        def avisa(self):
+            return "Olá!"
+
+    class Apito:
+        def avisa(self):
+            return "Piiii!"
+
+    class Robo:
+        def __init__(self, nome, movimento, som):
+            self.nome = nome
+            self.movimento = movimento        # peças que encaixam
+            self.som = som
+
+        def passeia(self):
+            print(f"{self.nome} {self.movimento.move()}: {self.som.avisa()}")
+
+    bit = Robo("Bit", Rodas(), Voz())
+    pixel = Robo("Pixel", Pernas(), Apito())
+    bit.passeia()
+    pixel.passeia()
+
+    bit.movimento = Pernas()                  # troca a peça com tudo funcionando
+    bit.passeia()
+  como: |
+    Robo repassa o trabalho para as peças. Esse repasse se chama delegação. Qualquer peça que tenha move encaixa, então o duck typing trabalha junto com a composição.
+  desafio: Crie a peça Helice, que voou 30 metros, encaixe no Pixel e faça ele passear.
+  criterio: aparece que Pixel voou 30 metros.
+  numeros: [30]
+  palavras: [Pixel, voou]
+  solucao: |
+    class Helice:
+        def move(self):
+            return "voou 30 metros"
+
+    pixel.movimento = Helice()
+    pixel.passeia()
+  pergunta: Com 5 movimentos e 4 sons, quantas peças a composição pede para cobrir todas as combinações?
+  alternativas:
+  - "9 peças, que se combinam em 20 robôs"
+  - "20 classes de robô"
+  - "1 classe com 20 métodos"
+  porque: As opções somam (5 + 4). Com uma classe para cada combinação, seriam 5 × 4 = 20.
+
+- id: O16
+  titulo: Duas mães e uma fila
+  tema: herança múltipla, MRO e mixin
+  campos:
+    Palavras novas: "MRO: a ordem em que o Python procura um método. Mixin: classe pequena que só acrescenta uma habilidade. Problema do diamante: duas mães com a mesma avó."
+  teoria: |
+    Uma classe pode ter mais de uma mãe. Se as duas têm o mesmo método, qual vale? O Python resolve com uma fila chamada MRO, que coloca cada classe uma vez, a filha antes das mães e as mães na ordem em que foram escritas.
+
+    super() não quer dizer minha mãe; quer dizer o próximo da fila. É assim que as duas mães participam e a avó roda uma vez só, mesmo no formato de diamante.
+
+    O uso mais seguro é o mixin: uma classe pequena que acrescenta uma habilidade. Java não aceita herança múltipla de classes; C++ aceita, e pede cuidado com o diamante.
+  codigo: |
+    # O16 - Duas mães e uma fila
+    class Registro:
+        def salva(self):
+            return ["registro"]
+
+    class ComData(Registro):                  # mixin
+        def salva(self):
+            return super().salva() + ["data"]
+
+    class ComAutor(Registro):                 # mixin
+        def salva(self):
+            return super().salva() + ["autor"]
+
+    class Nota(ComData, ComAutor):
+        pass
+
+    print("Fila:", [c.__name__ for c in Nota.__mro__])
+    print("Salvou:", Nota().salva())
+  como: |
+    Nota chama ComData, que chama super(). O próximo da fila é ComAutor, e não Registro. Por isso autor entra antes de data, e registro aparece uma vez só.
+  desafio: Crie a classe Foto com as mesmas mães na ordem contrária e mostre o que ela salva.
+  criterio: "a lista é registro, data, autor."
+  palavras: ["'registro', 'data', 'autor'"]
+  solucao: |
+    class Foto(ComAutor, ComData):
+        pass
+
+    print("Foto salvou:", Foto().salva())
+  pergunta: O que super() chama?
+  alternativas:
+  - O próximo da fila de procura (MRO)
+  - Sempre a primeira mãe escrita
+  - Todas as mães ao mesmo tempo
+  porque: Com uma mãe só, o próximo é ela. Com herança múltipla, pode ser uma classe irmã.
+
+- id: O17
+  titulo: Iguais, mas não os mesmos
+  tema: dataclass e objetos de valor
+  campos:
+    Palavras novas: "Identidade: ser o mesmo objeto. Igualdade: ter o mesmo valor. Imutável: não muda depois de criado."
+  teoria: |
+    Duas notas de dez são objetos diferentes com o mesmo valor. Por padrão, o Python só considera iguais dois objetos quando são o mesmo. Para comparar valores é preciso escrever __eq__.
+
+    O @dataclass escreve por você o __init__, o __eq__ e um texto legível. Com frozen=True o objeto não pode mais ser alterado, e pode entrar em conjuntos e ser chave de dicionário.
+
+    Quando algo é definido só pelo valor, como uma data, uma cor ou uma moeda, prefira imutável. Para mudar, crie outro com replace. Isso evita a surpresa de alterar em um lugar e estragar em outro.
+  codigo: |
+    # O17 - Iguais, mas não os mesmos
+    from dataclasses import dataclass, replace
+
+    class CorComum:
+        def __init__(self, r, g, b):
+            self.r, self.g, self.b = r, g, b
+
+    @dataclass(frozen=True)
+    class Cor:
+        r: int
+        g: int
+        b: int
+
+    print("Comum:", CorComum(255, 0, 0) == CorComum(255, 0, 0))
+    vermelho, outro = Cor(255, 0, 0), Cor(255, 0, 0)
+    print("Dataclass:", vermelho == outro, "mesmo objeto?", vermelho is outro)
+    print(vermelho)
+
+    laranja = replace(vermelho, g=140)
+    print("Nova cor:", laranja)
+    try:
+        vermelho.r = 0
+    except AttributeError:
+        print("Cor não muda depois de criada")
+    print("No conjunto:", len({vermelho, outro, laranja}))
+  como: |
+    O conjunto guarda 2 cores porque vermelho e outro têm o mesmo valor. Isso só funciona porque a dataclass congelada também sabe calcular o hash, o número que o conjunto usa para achar cada item.
+  desafio: "Crie a dataclass congelada Moeda, com valor e ano. Ponha em um conjunto duas moedas de 50 de 2020 e uma de 100 de 2022 e some os valores do conjunto."
+  criterio: a soma é 150, porque a repetida conta uma vez.
+  numeros: [150]
+  solucao: |
+    @dataclass(frozen=True)
+    class Moeda:
+        valor: int
+        ano: int
+
+    moedas = {Moeda(50, 2020), Moeda(50, 2020), Moeda(100, 2022)}
+    print("Soma sem repetir:", sum(m.valor for m in moedas))
+  pergunta: "Qual é a diferença entre is e ==?"
+  alternativas:
+  - "is pergunta se é o mesmo objeto; == pergunta se têm o mesmo valor"
+  - "Nenhuma, são sinônimos"
+  - "is compara números e == compara textos"
+  porque: "is olha a identidade. O == chama __eq__, que a classe pode definir."
+
+- id: O18
+  titulo: Um objeto que cabe no for
+  tema: protocolos de coleção e iteradores
+  campos:
+    O que cada um libera: "__len__ libera len(x). __getitem__ libera x[0]. __contains__ libera in. __iter__ libera o for."
+  teoria: |
+    len, for, in e colchetes funcionam com listas, textos e dicionários. Eles não conhecem esses tipos: só chamam métodos combinados. Se a sua classe tiver os mesmos métodos, ela entra no grupo.
+
+    Para o for, a classe escreve __iter__. O jeito mais simples é usar yield, que entrega um item, pausa e continua na próxima volta.
+
+    Assim a sua classe se comporta como uma peça da própria linguagem, e funções prontas, como sum, sorted e max, passam a aceitar o seu objeto.
+  codigo: |
+    # O18 - Um objeto que cabe no for
+    class Playlist:
+        def __init__(self, nome):
+            self.nome = nome
+            self._faixas = []
+
+        def poe(self, titulo, segundos):
+            self._faixas.append((titulo, segundos))
+            return self                       # permite encadear
+
+        def __len__(self):
+            return len(self._faixas)
+
+        def __getitem__(self, i):
+            return self._faixas[i][0]
+
+        def __contains__(self, titulo):
+            return any(t == titulo for t, _ in self._faixas)
+
+        def __iter__(self):
+            for titulo, segundos in self._faixas:
+                yield titulo, segundos
+
+    p = Playlist("Oficina").poe("Faísca", 150).poe("Bits", 200).poe("Circuito", 240)
+    print(len(p), "faixas, a primeira é", p[0])
+    print("Tem Bits?", "Bits" in p)
+    for titulo, segundos in p:
+        print(f"{titulo}: {segundos // 60}min{segundos % 60:02}")
+  como: |
+    poe devolve self, e por isso as chamadas podem ser emendadas. A lista interna fica protegida: quem usa percorre a playlist, mas não mexe em _faixas.
+  desafio: Percorra a playlist e some os segundos só das faixas com mais de 3 minutos.
+  criterio: a soma é 440.
+  numeros: [440]
+  solucao: |
+    print("Longas:", sum(s for _, s in p if s > 180))
+  pergunta: Qual método permite usar o objeto em um for?
+  alternativas:
+  - "__iter__"
+  - "__len__"
+  - "__str__"
+  porque: O for pede um iterador chamando __iter__. Com yield, o Python monta esse iterador para você.
+
+- id: O19
+  titulo: SOLID, uma tarefa por classe
+  tema: responsabilidade única e aberto/fechado
+  campos:
+    S de responsabilidade única: "Cada classe tem um só motivo para mudar."
+    O de aberto/fechado: "Aberto para acrescentar, fechado para remexer."
+  teoria: |
+    SOLID são cinco conselhos para o código aguentar mudanças. Esta missão traz os dois primeiros.
+
+    Responsabilidade única: se a mesma classe calcula o total, aplica desconto e escreve o recibo, qualquer mudança em um deles arrisca os outros. Separe por motivo de mudança.
+
+    Aberto/fechado: para criar um desconto novo, o ideal é escrever uma classe nova, sem abrir a que já funciona. O polimorfismo é o que torna isso possível. São conselhos, não leis: em um programa pequeno, separar demais também atrapalha.
+  codigo: |
+    # O19 - SOLID, uma tarefa por classe
+    class Carrinho:                           # só sabe o que foi comprado
+        def __init__(self, *precos):
+            self.precos = precos
+
+        def total(self):
+            return sum(self.precos)
+
+    class SemDesconto:                        # cada desconto é uma classe
+        def aplica(self, valor):
+            return valor
+
+    class Porcento:
+        def __init__(self, p):
+            self.p = p
+
+        def aplica(self, valor):
+            return valor * (100 - self.p) / 100
+
+    class Recibo:                             # só sabe escrever
+        def texto(self, carrinho, desconto):
+            return f"{type(desconto).__name__}: R$ {desconto.aplica(carrinho.total()):.2f}"
+
+    compra = Carrinho(80, 40)
+    for desconto in (SemDesconto(), Porcento(10)):
+        print(Recibo().texto(compra, desconto))
+  como: |
+    Recibo não tem nenhum if perguntando qual é o desconto. Ele só pede para aplicar. Por isso um desconto novo não obriga a mexer nele.
+  desafio: Sem mudar as classes prontas, crie Cupom, que tira 25 reais, e mostre o recibo da mesma compra.
+  criterio: o recibo mostra 95.00.
+  numeros: [95]
+  palavras: [Cupom]
+  solucao: |
+    class Cupom:
+        def aplica(self, valor):
+            return max(0, valor - 25)
+
+    print(Recibo().texto(compra, Cupom()))
+  pergunta: Qual sinal mostra que uma classe tem responsabilidades demais?
+  alternativas:
+  - Ela muda por motivos que não têm relação entre si
+  - Ela tem mais de um método
+  - Ela é usada em mais de um lugar
+  porque: Vários métodos sobre o mesmo assunto estão bem. O problema é misturar assuntos.
+
+- id: O20
+  titulo: SOLID, peças que se trocam
+  tema: substituição, interfaces pequenas e inversão de dependência
+  campos:
+    L de Liskov: "A filha funciona em qualquer lugar em que a mãe funciona."
+    I de interfaces pequenas: "Não obrigue ninguém a escrever um método que não usa."
+    D de inversão de dependência: "Dependa do contrato, não da peça específica."
+  teoria: |
+    Substituição de Liskov: herdar é prometer. Se Canal promete enviar, uma filha que dá erro ao enviar quebra a promessa, mesmo que o programa rode.
+
+    Interfaces pequenas: um contrato com enviar, imprimir e tocar obrigaria um canal simples a inventar respostas. Melhor três contratos curtos.
+
+    Inversão de dependência: o alarme não deve criar a tela dentro dele. Ele recebe qualquer Canal de fora. Entregar a peça assim se chama injeção de dependência, e é o que permite testar o alarme sem ter a tela de verdade.
+  codigo: |
+    # O20 - SOLID, peças que se trocam
+    from abc import ABC, abstractmethod
+
+    class Canal(ABC):                         # contrato pequeno
+        @abstractmethod
+        def envia(self, texto): ...
+
+    class Tela(Canal):
+        def envia(self, texto):
+            print("[tela]", texto)
+
+    class Serial(Canal):
+        def envia(self, texto):
+            print("[serial]", texto.upper())
+
+    class Alarme:
+        def __init__(self, canal):            # recebe de fora
+            self.canal = canal
+
+        def mede(self, graus):
+            if graus > 30:
+                self.canal.envia(f"quente: {graus}")
+
+    for canal in (Tela(), Serial()):
+        alarme = Alarme(canal)
+        alarme.mede(25)
+        alarme.mede(33)
+  como: |
+    Alarme nunca cita Tela nem Serial. Ele depende só do contrato, então as duas servem, e outra que você inventar também.
+  desafio: "Crie CanalDeTeste, que guarda as mensagens em uma lista em vez de mostrar. Meça 25, 31 e 40 e mostre quantas mensagens foram guardadas e qual foi a última."
+  criterio: "foram 2 mensagens, e a última é quente: 40."
+  numeros: [2, 40]
+  palavras: [quente]
+  solucao: |
+    class CanalDeTeste(Canal):
+        def __init__(self):
+            self.guardadas = []
+
+        def envia(self, texto):
+            self.guardadas.append(texto)
+
+    teste = CanalDeTeste()
+    alarme = Alarme(teste)
+    for graus in (25, 31, 40):
+        alarme.mede(graus)
+    print(len(teste.guardadas), "mensagens, última:", teste.guardadas[-1])
+  pergunta: Por que o alarme recebe o canal em vez de criar um?
+  alternativas:
+  - Para funcionar com qualquer canal e poder ser testado sozinho
+  - Porque uma classe não pode criar objetos de outra
+  - Para gastar menos memória
+  porque: Quem monta o programa escolhe a peça. O alarme só exige que ela cumpra o contrato.
+
+- id: O21
+  titulo: "Padrões: estratégia e fábrica"
+  tema: "padrões de projeto: Strategy e Factory"
+  campos:
+    Palavras novas: "Padrão de projeto: solução conhecida, com nome, para um problema que se repete. Strategy: regras trocáveis. Factory: um lugar só para criar."
+  teoria: |
+    Depois de muitos programas, os mesmos problemas voltam. Os padrões de projeto dão nome às soluções que funcionaram, para a equipe conversar mais rápido.
+
+    Strategy coloca cada regra em uma classe com o mesmo método. É o polimorfismo dinâmico com um propósito: trocar o cálculo sem mudar quem calcula.
+
+    Factory concentra a criação. Quem usa pede pelo nome, e a fábrica decide qual classe criar. Sem ela, os mesmos ifs apareceriam em todo lugar que lê uma configuração.
+  codigo: |
+    # O21 - Padrões: estratégia e fábrica
+    class Fixo:                               # estratégia 1
+        def __init__(self, valor):
+            self.valor = int(valor)
+
+        def guarda(self, centavos):
+            return min(self.valor, centavos)
+
+    class Parte:                              # estratégia 2
+        def __init__(self, porcento):
+            self.porcento = int(porcento)
+
+        def guarda(self, centavos):
+            return centavos * self.porcento // 100
+
+    TIPOS = {"fixo": Fixo, "parte": Parte}
+
+    def fabrica(texto):                       # "parte:10" vira Parte("10")
+        tipo, *valores = texto.split(":")
+        if tipo not in TIPOS:
+            raise ValueError(f"não conheço {tipo}")
+        return TIPOS[tipo](*valores)
+
+    for plano in ("fixo:500", "parte:10"):
+        print(plano, "guarda", fabrica(plano).guarda(4735))
+    try:
+        fabrica("sorte:1")
+    except ValueError as erro:
+        print("Erro:", erro)
+  como: |
+    TIPOS guarda as próprias classes. Em Python, classe também é um valor: pode ficar em um dicionário e ser chamada depois para criar o objeto.
+  desafio: "Crie a estratégia Troco, que guarda o que falta para completar o próximo real, registre na fábrica com o nome troco e mostre quanto ela guarda de 4735."
+  criterio: aparece 65, o que falta de 47,35 para 48,00.
+  numeros: [65]
+  solucao: |
+    class Troco:
+        def guarda(self, centavos):
+            return -centavos % 100
+
+    TIPOS["troco"] = Troco
+    print("troco guarda", fabrica("troco").guarda(4735))
+  pergunta: Que problema a fábrica resolve?
+  alternativas:
+  - Deixa em um lugar só a decisão de qual classe criar
+  - Impede que existam dois objetos iguais
+  - Faz os objetos ocuparem menos memória
+  porque: O resto do programa pede pelo nome e não precisa conhecer todas as classes.
+
+- id: O22
+  titulo: "Padrões: observador e estado"
+  tema: "padrões de projeto: Observer e State"
+  campos:
+    Palavras novas: "Observer: quem quer saber se inscreve e é avisado. State: cada situação é um objeto que sabe qual vem depois."
+  teoria: |
+    Uma porta automática passa por situações: fechada, abrindo, aberta. Com State, cada situação é uma classe e decide a próxima. O objeto principal só repassa o pedido, sem uma escada de ifs.
+
+    Observer resolve outro problema: várias partes querem saber quando algo muda. Em vez de a porta conhecer a tela e o alarme, eles se inscrevem, e a porta avisa todos os inscritos. É assim que funcionam os cliques de botão em uma página.
+
+    Juntos, os dois deixam a porta sem saber quem a observa nem quantas situações existem.
+  codigo: |
+    # O22 - Padrões: observador e estado
+    class Fechada:
+        def proximo(self):
+            return Abrindo()
+
+    class Abrindo:
+        def proximo(self):
+            return Aberta()
+
+    class Aberta:
+        def proximo(self):
+            return Fechada()
+
+    class Porta:
+        def __init__(self):
+            self.estado = Fechada()
+            self._inscritos = []
+
+        def inscreve(self, funcao):
+            self._inscritos.append(funcao)
+
+        def aperta(self):
+            self.estado = self.estado.proximo()      # State
+            for avisa in self._inscritos:            # Observer
+                avisa(type(self.estado).__name__)
+
+    porta = Porta()
+    porta.inscreve(lambda nome: print("Tela:", nome))
+    porta.inscreve(lambda nome: nome == "Aberta" and print("Alarme: pode passar"))
+    for _ in range(3):
+        porta.aperta()
+  como: |
+    A porta não tem nenhum if sobre a situação. O segundo inscrito só reage a Aberta. Para acrescentar a situação Fechando, bastaria uma classe nova e mudar o próximo de Aberta.
+  desafio: Inscreva alguém que guarda em uma lista todas as mudanças. Aperte 5 vezes e mostre o tamanho da lista e a última situação.
+  criterio: "são 5 mudanças, e a última é Aberta."
+  numeros: [5]
+  palavras: [Aberta]
+  solucao: |
+    historico = []
+    porta.inscreve(historico.append)
+    for _ in range(5):
+        porta.aperta()
+    print(len(historico), "mudanças, última:", historico[-1])
+  pergunta: No padrão Observer, o que a porta precisa saber sobre os inscritos?
+  alternativas:
+  - Só como avisar, sem saber quem são
+  - O nome e a classe de cada um
+  - Quantos ainda vão se inscrever
+  porque: Ela percorre a lista e chama cada um. Por isso dá para acrescentar inscritos sem mexer na porta.
+
+- id: O23
+  titulo: "Projeto: o banco da turma"
+  tema: todos os conceitos juntos
+  campos:
+    Onde está cada ideia: "Abstração: Conta(ABC). Encapsulamento: _centavos e saldo. Herança: Corrente e Poupanca. Polimorfismo: pode_sacar. Composição: o extrato. Agregação: o Banco. Exceção própria: SaqueRecusado."
+  teoria: |
+    Agora as ideias trabalham juntas. Leia o programa procurando cada uma: a lista ao lado mostra onde estão.
+
+    Repare que até os erros são classes. SaqueRecusado herda de Exception, então quem chama pode tratar esse caso sem esconder outros problemas do programa.
+
+    Observe também o método saca: ele fica na mãe e define a ordem dos passos, enquanto cada filha só responde se pode ou não. Esse arranjo tem nome: Template Method.
+  codigo: |
+    # O23 - Projeto: o banco da turma
+    from abc import ABC, abstractmethod
+
+    class SaqueRecusado(Exception):
+        pass
+
+    class Conta(ABC):
+        def __init__(self, dono, centavos=0):
+            self.dono = dono
+            self._centavos = centavos
+            self._extrato = []
+
+        @property
+        def saldo(self):
+            return self._centavos / 100
+
+        @abstractmethod
+        def pode_sacar(self, centavos): ...
+
+        def deposita(self, centavos):
+            self._centavos += centavos
+            self._extrato.append(centavos)
+
+        def saca(self, centavos):             # os passos são iguais para todas
+            if not self.pode_sacar(centavos):
+                raise SaqueRecusado(f"{self.dono} não pode sacar {centavos}")
+            self._centavos -= centavos
+            self._extrato.append(-centavos)
+
+        def __iter__(self):
+            return iter(self._extrato)
+
+    class Poupanca(Conta):
+        def pode_sacar(self, centavos):
+            return centavos <= self._centavos
+
+    class Corrente(Conta):
+        limite = 5000
+
+        def pode_sacar(self, centavos):
+            return centavos <= self._centavos + self.limite
+
+    class Banco:
+        def __init__(self, *contas):
+            self.contas = {c.dono: c for c in contas}
+
+        def transfere(self, de, para, centavos):
+            self.contas[de].saca(centavos)    # se recusar, nada foi depositado
+            self.contas[para].deposita(centavos)
+
+    banco = Banco(Corrente("Ana", 2000), Poupanca("Leo", 10000))
+    banco.transfere("Ana", "Leo", 6000)
+    for conta in banco.contas.values():
+        print(f"{type(conta).__name__} de {conta.dono}: {conta.saldo:.2f}", list(conta))
+    try:
+        banco.transfere("Leo", "Ana", 99999)
+    except SaqueRecusado as erro:
+        print("Recusado:", erro)
+  como: |
+    Ana usou o limite e ficou com -40.00. Quando Leo tenta sacar demais, o erro sai de dentro de saca antes de qualquer valor mudar, e a transferência para no meio com segurança.
+  desafio: "Crie a conta Mesada, que só deixa sacar até 10000 centavos por vez e nunca mais que o saldo. Abra uma com 30000, tente sacar 15000 mostrando a recusa, depois saque 8000 e mostre o saldo."
+  criterio: aparece a recusa de 15000 e o saldo final 220.
+  numeros: [15000, 220]
+  solucao: |
+    class Mesada(Conta):
+        def pode_sacar(self, centavos):
+            return centavos <= min(10000, self._centavos)
+
+    bia = Mesada("Bia", 30000)
+    try:
+        bia.saca(15000)
+    except SaqueRecusado as erro:
+        print("Recusado:", erro)
+    bia.saca(8000)
+    print(f"Saldo: {bia.saldo:.2f}")
+  pergunta: Por que saca fica na classe mãe e pode_sacar nas filhas?
+  alternativas:
+  - Os passos são iguais para todas; só a regra muda
+  - Porque métodos com return não podem ser herdados
+  - Para que cada filha tenha o próprio extrato
+  porque: O que é comum sobe para a mãe, e o que varia desce para as filhas.

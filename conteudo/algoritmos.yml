@@ -1,0 +1,543 @@
+# Algoritmos (Python). O formato está explicado em objetos_pilares.yml.
+trilha: python
+titulo: "Algoritmos: custo, busca e ordenação"
+texto: "Dois programas certos podem levar um segundo ou um ano. Aqui você conta passos, usa recursão, procura e ordena do jeito rápido."
+missoes:
+- id: E01
+  titulo: Contar passos
+  tema: custo de um algoritmo
+  campos:
+    Palavras novas: "Algoritmo: uma sequência de passos que resolve um problema. Custo: quanto trabalho ele dá conforme a entrada cresce."
+    Por que não usar o relógio?: "O tempo depende do computador e do que mais está aberto. O número de passos depende só do algoritmo."
+  teoria: |
+    Dois programas podem dar a mesma resposta com trabalhos muito diferentes. Para comparar, contamos os passos e olhamos o que acontece quando a entrada cresce.
+
+    Para somar de 1 até n, um laço dá n passos: com o dobro de números, o dobro de trabalho. Dizemos que o custo é O(n), lido como ordem de n. A fórmula n × (n + 1) ÷ 2 faz sempre a mesma quantidade de contas, seja n igual a 10 ou a um milhão. O custo é constante, O(1).
+
+    A letra O guarda só o que importa para entradas grandes. Se um algoritmo dá 3n + 5 passos, escrevemos O(n): o 3 e o 5 não mudam o jeito como ele cresce.
+  codigo: |
+    # E01 - Contar passos
+    def soma_laco(n):
+        total = passos = 0
+        for i in range(1, n + 1):
+            total += i
+            passos += 1
+        return total, passos
+
+    def soma_formula(n):
+        return n * (n + 1) // 2, 1
+
+    for n in (10, 100, 1000):
+        a, passos_a = soma_laco(n)
+        b, passos_b = soma_formula(n)
+        print(f"n={n}: soma {a}, laço {passos_a} passos, fórmula {passos_b}")
+        assert a == b
+  como: |
+    O assert para o programa se as duas respostas forem diferentes. Ele confere que o jeito rápido também é o jeito certo. A coluna do laço cresce com n; a da fórmula, não.
+  desafio: Crie uma função O(1), sem laço, que some só os números pares de 1 até n. Mostre o resultado para n = 1000.
+  criterio: aparece 250500.
+  numeros: [250500]
+  solucao: |
+    def soma_pares(n):
+        k = n // 2              # quantos pares existem
+        return k * (k + 1)      # 2 * (1 + 2 + ... + k)
+
+    print("Pares:", soma_pares(1000))
+  pergunta: "Um algoritmo dá 5n + 20 passos. Qual é o custo dele?"
+  alternativas:
+  - "O(n)"
+  - "O(20)"
+  - "O(n²)"
+  porque: Para entradas grandes, o que manda é o n. As constantes ficam de fora.
+
+- id: E02
+  titulo: Quem cresce mais rápido
+  tema: classes de custo
+  campos:
+    Da mais leve à mais pesada: "O(1), O(log n), O(n), O(n log n), O(n²), O(2ⁿ)."
+    O que é log₂ n?: "Quantas vezes dá para dividir n ao meio até chegar a 1. Para 1024, são 10."
+  teoria: |
+    Quase todo programa cai em poucas famílias. O(log n) corta o problema pela metade a cada passo. O(n) olha cada item uma vez. O(n²) costuma ser um laço dentro do outro, comparando todos com todos.
+
+    Com 8 itens, tanto faz. Com um milhão, O(n log n) dá uns 20 milhões de passos, e O(n²), um trilhão. Nenhum computador mais novo compensa essa diferença.
+
+    Também há o custo de memória, medido do mesmo jeito. Muitas vezes trocamos um pelo outro: guardar resultados gasta memória e economiza tempo.
+  codigo: |
+    # E02 - Quem cresce mais rápido
+    from math import log2
+
+    print("n | log n | n log n | n ao quadrado")
+    for n in (8, 64, 1024):
+        print(n, "|", round(log2(n)), "|", round(n * log2(n)), "|", n * n)
+
+    def pares_iguais(itens):             # um laço dentro do outro
+        passos = achados = 0
+        for i in range(len(itens)):
+            for j in range(i + 1, len(itens)):
+                passos += 1
+                achados += itens[i] == itens[j]
+        return achados, passos
+
+    for n in (10, 20, 40):
+        print(f"{n} itens: {pares_iguais(list(range(n)))[1]} comparações")
+  como: |
+    Ao dobrar os itens, as comparações ficam cerca de quatro vezes maiores: 45, 190, 780. É a marca de O(n²), mesmo que o laço de dentro não percorra a lista inteira.
+  desafio: "Um computador faz 1 milhão de passos por segundo. Para n = 10000, mostre quantos segundos leva um algoritmo de n² passos e quantos leva um de n × log₂(n), com duas casas."
+  criterio: aparecem 100 e 0.13.
+  numeros: [100, 0.13]
+  solucao: |
+    n = 10000
+    print("Quadrado:", n * n / 1_000_000, "segundos")
+    print("n log n:", round(n * log2(n) / 1_000_000, 2), "segundos")
+  pergunta: "Um algoritmo O(n²) leva 1 segundo. Com o triplo de itens, leva cerca de quanto?"
+  alternativas:
+  - 9 segundos
+  - 3 segundos
+  - 6 segundos
+  porque: "3² = 9. No custo quadrado, multiplicar a entrada por 3 multiplica o trabalho por 9."
+
+- id: E03
+  titulo: Abrir o livro no meio
+  tema: busca linear e busca binária
+  campos:
+    Custo: "Busca linear: O(n). Busca binária: O(log n), mas só em lista ordenada."
+    No dia a dia: "Pense em um número de 1 a 100. Perguntando sempre pela metade, alguém descobre em no máximo 7 perguntas."
+  teoria: |
+    Na busca linear, você olha um por um. Funciona sempre, mas no pior caso passa pela lista inteira.
+
+    Se a lista está em ordem, dá para olhar o item do meio e descartar metade de uma vez. Isso é a busca binária. Em mil itens, bastam no máximo 10 olhadas; em um milhão, 20.
+
+    Ela é curta e fácil de errar. Dois cuidados: esquerda e direita precisam andar além do meio, senão o laço não termina; e a lista precisa mesmo estar ordenada, senão ela responde errado sem avisar.
+  codigo: |
+    # E03 - Abrir o livro no meio
+    def linear(itens, alvo):
+        for i, x in enumerate(itens):
+            if x == alvo:
+                return i, i + 1
+        return -1, len(itens)
+
+    def binaria(itens, alvo):
+        esq, dir, passos = 0, len(itens) - 1, 0
+        while esq <= dir:
+            meio = (esq + dir) // 2
+            passos += 1
+            if itens[meio] == alvo:
+                return meio, passos
+            if itens[meio] < alvo:
+                esq = meio + 1           # joga fora a metade da esquerda
+            else:
+                dir = meio - 1           # joga fora a metade da direita
+        return -1, passos
+
+    numeros = list(range(0, 2000, 2))    # 1000 pares, em ordem
+    for alvo in (0, 1400, 1998, 7):
+        print(f"alvo {alvo}: linear {linear(numeros, alvo)}, binária {binaria(numeros, alvo)}")
+  como: |
+    Cada par mostra a posição e os passos; -1 quer dizer que não achou. A linear ganha quando o alvo é o primeiro. Para o 7, que não existe, ela olha os 1000, e a binária desiste em poucos passos.
+  desafio: "Escreva primeira(itens, alvo), que devolve, em O(log n), a primeira posição com valor maior ou igual ao alvo. Na lista [10, 20, 20, 20, 30, 40], mostre as respostas para 20 e para 35."
+  criterio: aparecem as posições 1 e 5.
+  numeros: [1, 5]
+  solucao: |
+    def primeira(itens, alvo):
+        esq, dir = 0, len(itens)
+        while esq < dir:
+            meio = (esq + dir) // 2
+            if itens[meio] < alvo:
+                esq = meio + 1
+            else:
+                dir = meio               # pode ser este: não descarta
+        return esq
+
+    lista = [10, 20, 20, 20, 30, 40]
+    print(primeira(lista, 20), primeira(lista, 35))
+  pergunta: O que a busca binária exige?
+  alternativas:
+  - Que a lista esteja ordenada
+  - Que a lista tenha quantidade par de itens
+  - Que não existam valores repetidos
+  porque: Só com a ordem dá para saber em qual metade o alvo não pode estar.
+
+- id: E04
+  titulo: A função que chama a si mesma
+  tema: recursão
+  campos:
+    Palavras novas: "Caso base: a resposta imediata, que faz parar. Passo recursivo: resolve um problema menor. Pilha de chamadas: as funções que esperam a resposta."
+    Cuidado: "Sem caso base, o Python para com RecursionError. O limite normal fica perto de mil chamadas, uma dentro da outra."
+  teoria: |
+    Recursão é resolver um problema usando a solução de uma versão menor dele. O fatorial de 5 é 5 vezes o fatorial de 4; o de 4 é 4 vezes o de 3; até chegar a 1, que já sabemos.
+
+    Toda recursão precisa de duas partes: o caso base, que responde na hora, e um passo que chega mais perto dele.
+
+    Enquanto espera, cada chamada fica guardada em uma pilha, com suas próprias variáveis. A última a entrar é a primeira a responder. Por isso a recursão gasta memória, e um laço às vezes é melhor. Ela brilha quando o próprio problema se repete por dentro, como em pastas e árvores.
+  codigo: |
+    # E04 - A função que chama a si mesma
+    def fatorial(n, nivel=0):
+        espaco = "  " * nivel
+        print(f"{espaco}fatorial({n})")
+        if n <= 1:                       # caso base
+            print(f"{espaco}devolve 1")
+            return 1
+        resposta = n * fatorial(n - 1, nivel + 1)
+        print(f"{espaco}devolve {resposta}")
+        return resposta
+
+    print("Resultado:", fatorial(4))
+
+    def inverte(texto):
+        if texto == "":
+            return ""
+        return inverte(texto[1:]) + texto[0]
+
+    print(inverte("robô"))
+  como: |
+    O desenho desce até o caso base e volta subindo: ninguém devolve antes de receber a resposta de dentro. Em inverte, a primeira letra espera o resto ficar pronto e vai para o fim.
+  desafio: "Escreva soma_digitos(n) com recursão, sem laço e sem transformar em texto. Mostre o resultado para 90817."
+  criterio: aparece 25.
+  numeros: [25]
+  solucao: |
+    def soma_digitos(n):
+        if n < 10:
+            return n
+        return n % 10 + soma_digitos(n // 10)
+
+    print("Soma dos dígitos:", soma_digitos(90817))
+  pergunta: Para que serve o caso base?
+  alternativas:
+  - Para a recursão parar em uma resposta conhecida
+  - Para deixar a função mais rápida
+  - Para guardar o maior valor encontrado
+  porque: Sem ele, a função se chamaria para sempre e o Python interromperia o programa.
+
+- id: E05
+  titulo: Não calcule duas vezes
+  tema: memorização e programação dinâmica
+  campos:
+    Palavras novas: "Memorização: guardar respostas já calculadas. Programação dinâmica: resolver problemas grandes aproveitando as respostas dos menores."
+    Custo: "Sem guardar, cresce de forma exponencial. Guardando, O(n)."
+  teoria: |
+    Na sequência de Fibonacci, cada número é a soma dos dois anteriores. A versão recursiva é linda e lenta: para achar fib(20), ela calcula fib(2) milhares de vezes.
+
+    O remédio é anotar. Antes de calcular, olhe se a resposta já está guardada. É a memorização. Em Python, o decorador lru_cache faz isso em uma linha.
+
+    Dá também para ir de baixo para cima: começar pelos casos pequenos e subir com um laço. As duas formas são programação dinâmica, e servem quando os mesmos subproblemas aparecem muitas vezes.
+  codigo: |
+    # E05 - Não calcule duas vezes
+    chamadas = 0
+
+    def fib(n):
+        global chamadas
+        chamadas += 1
+        return n if n < 2 else fib(n - 1) + fib(n - 2)
+
+    print("fib(20) =", fib(20), "com", chamadas, "chamadas")
+
+    guardado = {}
+    chamadas = 0
+
+    def fib_memo(n):
+        global chamadas
+        chamadas += 1
+        if n < 2:
+            return n
+        if n not in guardado:
+            guardado[n] = fib_memo(n - 1) + fib_memo(n - 2)
+        return guardado[n]
+
+    print("fib_memo(20) =", fib_memo(20), "com", chamadas, "chamadas")
+
+    def fib_laco(n):                     # de baixo para cima
+        a, b = 0, 1
+        for _ in range(n):
+            a, b = b, a + b
+        return a
+
+    print("fib_laco(90) =", fib_laco(90))
+  como: |
+    As duas primeiras funções fazem a mesma conta; só muda a anotação no dicionário. A versão com laço guarda apenas os dois últimos valores, então também economiza memória.
+  desafio: Uma escada pode ser subida de 1, 2 ou 3 degraus por vez. Mostre de quantas formas dá para subir 30 degraus. Sem guardar respostas, vai demorar demais.
+  criterio: aparece 53798080.
+  numeros: [53798080]
+  solucao: |
+    formas = {0: 1}
+
+    def escada(n):
+        if n < 0:
+            return 0
+        if n not in formas:
+            formas[n] = escada(n - 1) + escada(n - 2) + escada(n - 3)
+        return formas[n]
+
+    print("Formas:", escada(30))
+  pergunta: Quando a memorização ajuda?
+  alternativas:
+  - Quando os mesmos subproblemas são resolvidos várias vezes
+  - Sempre que existe um laço
+  - Quando cada chamada recebe um valor que nunca se repete
+  porque: Se nada se repete, guardar só gasta memória.
+
+- id: E06
+  titulo: Ordenar como quem arruma cartas
+  tema: ordenação por seleção e por inserção
+  campos:
+    Custo: "Seleção: sempre O(n²). Inserção: O(n²) no pior caso e O(n) quando a lista já está quase em ordem."
+  teoria: |
+    Na seleção, você procura o menor de todos e põe na frente; depois o menor do que sobrou, e assim por diante. Ela sempre compara tudo, mesmo que a lista já esteja pronta.
+
+    Na inserção, você faz como quem segura cartas: pega a próxima e empurra para a esquerda até achar o lugar. Se as cartas já estão quase em ordem, há pouco a empurrar.
+
+    As duas são O(n²), ruins para listas grandes. Mesmo assim vale conhecer: são simples, não pedem memória extra, e a inserção é usada por dentro de ordenações profissionais nos trechos pequenos.
+  codigo: |
+    # E06 - Ordenar como quem arruma cartas
+    def selecao(itens):
+        v, comparacoes = list(itens), 0
+        for i in range(len(v)):
+            menor = i
+            for j in range(i + 1, len(v)):
+                comparacoes += 1
+                if v[j] < v[menor]:
+                    menor = j
+            v[i], v[menor] = v[menor], v[i]
+        return v, comparacoes
+
+    def insercao(itens):
+        v, comparacoes = list(itens), 0
+        for i in range(1, len(v)):
+            carta, j = v[i], i
+            while j > 0:
+                comparacoes += 1
+                if v[j - 1] <= carta:
+                    break
+                v[j] = v[j - 1]          # empurra para a direita
+                j -= 1
+            v[j] = carta
+        return v, comparacoes
+
+    casos = {"bagunçada": [7, 2, 9, 4, 1, 8], "quase pronta": [1, 2, 4, 7, 9, 8], "ao contrário": [9, 8, 7, 4, 2, 1]}
+    for nome, lista in casos.items():
+        print(nome, selecao(lista)[0], "seleção", selecao(lista)[1], "inserção", insercao(lista)[1])
+        assert selecao(lista)[0] == insercao(lista)[0] == sorted(lista)
+  como: |
+    A seleção faz 15 comparações nos três casos. A inserção faz poucas quando a lista está quase pronta e 15 quando está ao contrário. O mesmo algoritmo pode ter um melhor e um pior caso.
+  desafio: "Escreva a ordenação bolha: compare vizinhos, troque os que estão fora de ordem e pare quando uma passada não tiver trocas. Mostre a lista [5, 1, 4, 2, 8] ordenada e quantas trocas foram feitas."
+  criterio: "aparecem [1, 2, 4, 5, 8] e 4 trocas."
+  numeros: [1, 2, 4, 5, 8, 4]
+  solucao: |
+    def bolha(itens):
+        v, trocas, mudou = list(itens), 0, True
+        while mudou:
+            mudou = False
+            for i in range(len(v) - 1):
+                if v[i] > v[i + 1]:
+                    v[i], v[i + 1] = v[i + 1], v[i]
+                    trocas += 1
+                    mudou = True
+        return v, trocas
+
+    ordenada, trocas = bolha([5, 1, 4, 2, 8])
+    print(ordenada, trocas, "trocas")
+  pergunta: Qual destas se aproveita de uma lista quase ordenada?
+  alternativas:
+  - Inserção
+  - Seleção
+  - As duas do mesmo jeito
+  porque: A inserção para assim que acha o lugar da carta. A seleção sempre procura o menor até o fim.
+
+- id: E07
+  titulo: Dividir para conquistar
+  tema: merge sort
+  campos:
+    Custo: "O(n log n) em todos os casos, com O(n) de memória extra."
+    Palavra nova: "Dividir e conquistar: quebrar o problema, resolver as partes e juntar as respostas."
+  teoria: |
+    Juntar duas listas já ordenadas é fácil: compare os primeiros de cada uma, pegue o menor e repita. Cada item é olhado uma vez.
+
+    O merge sort usa isso. Ele divide a lista ao meio, ordena cada metade do mesmo jeito, com recursão, e junta. O caso base é uma lista de um item, que já está em ordem.
+
+    Dividir ao meio cria cerca de log₂ n andares, e cada andar junta n itens ao todo. Daí vem o n log n. Para um milhão de itens, são uns 20 milhões de passos em vez de um trilhão.
+  codigo: |
+    # E07 - Dividir para conquistar
+    comparacoes = 0
+
+    def junta(a, b):
+        global comparacoes
+        saida, i, j = [], 0, 0
+        while i < len(a) and j < len(b):
+            comparacoes += 1
+            if a[i] <= b[j]:             # o <= mantém a ordem dos empates
+                saida.append(a[i])
+                i += 1
+            else:
+                saida.append(b[j])
+                j += 1
+        return saida + a[i:] + b[j:]     # o que sobrou já está em ordem
+
+    def merge_sort(v):
+        if len(v) <= 1:
+            return v
+        meio = len(v) // 2
+        return junta(merge_sort(v[:meio]), merge_sort(v[meio:]))
+
+    print(junta([2, 7, 9], [1, 4, 8]))
+    comparacoes = 0
+    print(merge_sort([7, 2, 9, 4, 1, 8, 3, 6]), "com", comparacoes, "comparações")
+
+    comparacoes = 0
+    merge_sort(list(range(1000, 0, -1)))
+    print("1000 itens:", comparacoes, "comparações; a seleção faria", 1000 * 999 // 2)
+  como: |
+    junta faz o trabalho de verdade; merge_sort só divide e pede para juntar. Os pedaços a[i:] e b[j:] no fim cobrem a lista que não acabou: um dos dois está sempre vazio.
+  desafio: "Usando junta, una as três listas ordenadas [10, 90], [20, 80] e [30, 70] em uma só."
+  criterio: "aparece [10, 20, 30, 70, 80, 90]."
+  palavras: ["10, 20, 30, 70, 80, 90"]
+  solucao: |
+    print(junta(junta([10, 90], [20, 80]), [30, 70]))
+  pergunta: "De onde vem o log n em O(n log n) do merge sort?"
+  alternativas:
+  - Do número de vezes que dá para dividir a lista ao meio
+  - Do número de trocas em cada junção
+  - Do tamanho dos números guardados
+  porque: São log₂ n andares de divisão, e em cada andar todos os n itens passam pela junção.
+
+- id: E08
+  titulo: O pivô do quicksort
+  tema: quicksort
+  campos:
+    Custo: "O(n log n) na média. O(n²) no pior caso, quando o pivô divide muito mal."
+  teoria: |
+    O quicksort também divide, mas de outro jeito. Ele escolhe um item, o pivô, e separa os menores para um lado e os maiores para o outro. Depois faz o mesmo com cada lado. Não há junção: quando a separação termina, tudo já está no lugar.
+
+    O segredo é o pivô. Se ele cai perto do meio, os lados ficam parecidos e o custo é O(n log n). Se for sempre o menor ou o maior, sobra um lado com quase tudo, e o custo vira O(n²).
+
+    Escolher o primeiro item parece inocente, mas é péssimo para listas já ordenadas, que são comuns. Por isso se usa o do meio ou um sorteado. A versão desta missão cria listas novas para ficar fácil de ler; a clássica troca os itens de lugar na própria lista.
+  codigo: |
+    # E08 - O pivô do quicksort
+    def quicksort(v, escolhe, nivel=1):
+        """Devolve a lista em ordem e quantos níveis de recursão usou."""
+        if len(v) <= 1:
+            return v, nivel
+        pivo = escolhe(v)
+        menores, a = quicksort([x for x in v if x < pivo], escolhe, nivel + 1)
+        iguais = [x for x in v if x == pivo]
+        maiores, b = quicksort([x for x in v if x > pivo], escolhe, nivel + 1)
+        return menores + iguais + maiores, max(a, b)
+
+    def do_meio(v):
+        return v[len(v) // 2]
+
+    def primeiro(v):
+        return v[0]
+
+    print(quicksort([7, 2, 9, 4, 2, 8], do_meio)[0])
+    em_ordem = list(range(200))
+    print("Pivô do meio:", quicksort(em_ordem, do_meio)[1], "níveis")
+    print("Primeiro como pivô:", quicksort(em_ordem, primeiro)[1], "níveis")
+  como: |
+    escolhe é uma função recebida como parâmetro, então dá para comparar os dois pivôs sem copiar o código. Na lista já em ordem, o primeiro item como pivô tira só um por vez e precisa de um nível para cada item.
+  desafio: "Use a ideia do pivô para achar o terceiro menor de [42, 17, 93, 8, 61, 25] sem ordenar a lista toda: depois de separar, continue só no lado em que ele está."
+  criterio: aparece 25.
+  numeros: [25]
+  solucao: |
+    def k_menor(v, k):
+        pivo = do_meio(v)
+        menores = [x for x in v if x < pivo]
+        iguais = v.count(pivo)
+        if k <= len(menores):
+            return k_menor(menores, k)
+        if k <= len(menores) + iguais:
+            return pivo
+        return k_menor([x for x in v if x > pivo], k - len(menores) - iguais)
+
+    print("Terceiro menor:", k_menor([42, 17, 93, 8, 61, 25], 3))
+  pergunta: Quando o quicksort fica lento?
+  alternativas:
+  - Quando o pivô quase sempre é o menor ou o maior
+  - Quando a lista tem poucos itens
+  - Quando o pivô cai no meio dos valores
+  porque: A divisão fica torta, cada nível tira um item só e o custo sobe para O(n²).
+
+- id: E09
+  titulo: Ordenar no mundo real
+  tema: sorted, chaves e estabilidade
+  campos:
+    Palavras novas: "Chave: o valor usado para comparar. Estável: quem empata fica na ordem em que já estava."
+    Custo: "sorted: O(n log n), e quase O(n) quando há trechos já em ordem."
+  teoria: |
+    No dia a dia, use sorted. Ele devolve uma lista nova, enquanto lista.sort() muda a própria lista. Por dentro há um algoritmo que mistura merge sort e inserção e aproveita trechos prontos.
+
+    O parâmetro key recebe uma função que diz por qual valor comparar. Para desempatar, a chave devolve uma tupla: primeiro um critério, depois o outro. Para inverter um número, ponha o sinal de menos.
+
+    A ordenação do Python é estável. Isso permite ordenar em etapas: primeiro pelo critério menos importante, depois pelo mais importante, e os empates conservam a ordem anterior.
+  codigo: |
+    # E09 - Ordenar no mundo real
+    alunos = [("Duda", 8.5, 12), ("Bia", 9.0, 11), ("Caio", 8.5, 11), ("Enzo", 9.0, 12)]
+
+    print("Por nome:", [a[0] for a in sorted(alunos)])
+    print("Por nota:", [a[0] for a in sorted(alunos, key=lambda a: a[1])])
+    print("Nota maior, depois nome:", [a[0] for a in sorted(alunos, key=lambda a: (-a[1], a[0]))])
+
+    por_idade = sorted(alunos, key=lambda a: a[2])      # etapa 1
+    em_etapas = sorted(por_idade, key=lambda a: a[1])   # etapa 2 conserva os empates
+    print("Nota, com empate por idade:", [(a[0], a[2]) for a in em_etapas])
+
+    print("O melhor:", max(alunos, key=lambda a: a[1])[0])
+  como: |
+    Em por nota, Duda vem antes de Caio porque já estava antes na lista. Em etapas, Caio passa na frente por ter 11 anos. Para achar só o melhor, max faz em O(n), sem ordenar tudo.
+  desafio: "Os produtos são borracha 18, mochila 90, caderno 18 e estojo 25. Cadastre nesta ordem: caderno, mochila, borracha, estojo. Mostre os nomes do mais caro ao mais barato, com empate por ordem alfabética, em uma linha separada por vírgula e espaço."
+  criterio: "aparece mochila, estojo, borracha, caderno."
+  palavras: ["mochila, estojo, borracha, caderno"]
+  solucao: |
+    produtos = [("caderno", 18), ("mochila", 90), ("borracha", 18), ("estojo", 25)]
+    print(", ".join(nome for nome, _ in sorted(produtos, key=lambda p: (-p[1], p[0]))))
+  pergunta: O que quer dizer ordenação estável?
+  alternativas:
+  - Os itens empatados mantêm a ordem que tinham antes
+  - O tempo é sempre o mesmo
+  - A lista original nunca muda
+  porque: A estabilidade fala dos empates. É ela que permite ordenar em etapas.
+
+- id: E10
+  titulo: O troco que engana
+  tema: algoritmo guloso e programação dinâmica
+  campos:
+    Palavras novas: "Guloso: escolhe o melhor de agora e não volta atrás. Ótimo: a melhor resposta possível."
+    Custo: "Guloso: um laço curto. Programação dinâmica: O(valor × tipos de moeda)."
+  teoria: |
+    Para dar troco com poucas moedas, o natural é pegar sempre a maior que cabe. Esse é um algoritmo guloso. Com as moedas do real ele acerta sempre.
+
+    Mas mude as moedas para 1, 3 e 4 e peça 6. O guloso pega 4, 1 e 1: três moedas. A melhor resposta é 3 e 3. A escolha boa de agora atrapalhou depois.
+
+    A programação dinâmica não aposta: calcula a melhor resposta para 1, para 2, para 3, e usa essas respostas para chegar ao valor pedido. É mais trabalho, com garantia. Um guloso só deve ser usado quando se sabe que ele funciona para aquele problema.
+  codigo: |
+    # E10 - O troco que engana
+    def guloso(moedas, valor):
+        usadas = []
+        for m in sorted(moedas, reverse=True):
+            while valor >= m:
+                usadas.append(m)
+                valor -= m
+        return usadas
+
+    def otimo(moedas, valor):
+        melhor = {0: []}                 # a melhor lista para cada valor
+        for v in range(1, valor + 1):
+            opcoes = [melhor[v - m] + [m] for m in moedas if v - m in melhor]
+            if opcoes:
+                melhor[v] = min(opcoes, key=len)
+        return melhor.get(valor)
+
+    real = [100, 50, 25, 10, 5]
+    print("Real, 90 centavos:", len(guloso(real, 90)), "e", len(otimo(real, 90)))
+    print("Moedas 1, 3 e 4, valor 6:", guloso([1, 3, 4], 6), "contra", otimo([1, 3, 4], 6))
+  como: |
+    melhor[v - m] + [m] quer dizer: a melhor forma de chegar perto, mais esta moeda. Como os valores menores já estão prontos, basta escolher a lista mais curta.
+  desafio: Com moedas de 1, 7 e 10, mostre quantas moedas cada função usa para formar 14.
+  criterio: o guloso usa 5 e o ótimo usa 2.
+  numeros: [5, 2]
+  solucao: |
+    print("Guloso:", len(guloso([1, 7, 10], 14)), "Ótimo:", len(otimo([1, 7, 10], 14)))
+  pergunta: Qual é o risco de um algoritmo guloso?
+  alternativas:
+  - A melhor escolha de agora pode impedir a melhor resposta no fim
+  - Ele nunca termina
+  - Ele sempre gasta mais memória que os outros
+  porque: Ele não volta atrás. Às vezes isso basta, às vezes não, e é preciso saber antes de confiar.

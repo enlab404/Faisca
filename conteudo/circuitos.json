@@ -1,0 +1,1224 @@
+{
+"A01": [],
+"A02": [
+{
+"t": "led",
+"p": 8,
+"cor": "vermelho"
+}
+],
+"A03": [
+{
+"t": "led",
+"p": 8,
+"cor": "vermelho"
+}
+],
+"A04": [
+{
+"t": "led",
+"p": 10,
+"cor": "vermelho",
+"nome": "Pare"
+},
+{
+"t": "led",
+"p": 9,
+"cor": "amarelo",
+"nome": "Atenção"
+},
+{
+"t": "led",
+"p": 8,
+"cor": "verde",
+"nome": "Siga"
+}
+],
+"A05": [
+{
+"t": "led",
+"p": 2,
+"cor": "vermelho",
+"nome": "LED 1"
+},
+{
+"t": "led",
+"p": 3,
+"cor": "amarelo",
+"nome": "LED 2"
+},
+{
+"t": "led",
+"p": 4,
+"cor": "verde",
+"nome": "LED 3"
+},
+{
+"t": "led",
+"p": 5,
+"cor": "verde",
+"nome": "LED 4"
+},
+{
+"t": "led",
+"p": 6,
+"cor": "amarelo",
+"nome": "LED 5"
+},
+{
+"t": "led",
+"p": 7,
+"cor": "vermelho",
+"nome": "LED 6"
+}
+],
+"A06": [
+{
+"t": "led",
+"p": 9,
+"cor": "azul"
+}
+],
+"A07": [
+{
+"t": "led",
+"p": 9,
+"cor": "amarelo",
+"nome": "Vela"
+}
+],
+"A08": [
+{
+"t": "rgb",
+"p": [
+9,
+10,
+11
+]
+}
+],
+"A09": [
+{
+"t": "led",
+"p": 2,
+"cor": "verde",
+"nome": "vale 1"
+},
+{
+"t": "led",
+"p": 3,
+"cor": "verde",
+"nome": "vale 2"
+},
+{
+"t": "led",
+"p": 4,
+"cor": "verde",
+"nome": "vale 4"
+},
+{
+"t": "led",
+"p": 5,
+"cor": "verde",
+"nome": "vale 8"
+}
+],
+"A10": [
+{
+"t": "seg7",
+"p": [
+2,
+3,
+4,
+5,
+6,
+7,
+8
+]
+}
+],
+"A11": [
+{
+"t": "seg7",
+"p": [
+2,
+3,
+4,
+5,
+6,
+7,
+8
+]
+},
+{
+"t": "buzzer",
+"p": 12
+}
+],
+"A12": [
+{
+"t": "led",
+"p": 8,
+"cor": "vermelho",
+"nome": "LED 1"
+},
+{
+"t": "led",
+"p": 9,
+"cor": "verde",
+"nome": "LED 2"
+}
+],
+"A13": [
+{
+"t": "botao",
+"p": 2,
+"nome": "Botão",
+"cor": "vermelho"
+},
+{
+"t": "led",
+"p": 8,
+"cor": "vermelho"
+}
+],
+"A14": [
+{
+"t": "botao",
+"p": 2,
+"nome": "Botão",
+"cor": "vermelho"
+},
+{
+"t": "led",
+"p": 8,
+"cor": "amarelo"
+}
+],
+"A15": [
+{
+"t": "led",
+"p": 10,
+"cor": "vermelho",
+"nome": "Carros: pare"
+},
+{
+"t": "led",
+"p": 9,
+"cor": "amarelo",
+"nome": "Carros: atenção"
+},
+{
+"t": "led",
+"p": 8,
+"cor": "verde",
+"nome": "Carros: siga"
+},
+{
+"t": "led",
+"p": 6,
+"cor": "vermelho",
+"nome": "Pedestre: espere"
+},
+{
+"t": "led",
+"p": 5,
+"cor": "verde",
+"nome": "Pedestre: siga"
+},
+{
+"t": "botao",
+"p": 2,
+"nome": "Atravessar",
+"cor": "azul"
+},
+{
+"t": "buzzer",
+"p": 12
+}
+],
+"A16": [
+{
+"t": "seg7",
+"p": [
+2,
+3,
+4,
+5,
+6,
+7,
+8
+]
+},
+{
+"t": "botao",
+"p": 11,
+"nome": "Rolar",
+"cor": "vermelho"
+}
+],
+"A17": [
+{
+"t": "pot",
+"p": "A0",
+"nome": "Potenciômetro"
+},
+{
+"t": "led",
+"p": 9,
+"cor": "amarelo"
+}
+],
+"A18": [
+{
+"t": "pot",
+"p": "A0",
+"nome": "Guardado"
+},
+{
+"t": "led",
+"p": 2,
+"cor": "vermelho",
+"nome": "LED 1"
+},
+{
+"t": "led",
+"p": 3,
+"cor": "amarelo",
+"nome": "LED 2"
+},
+{
+"t": "led",
+"p": 4,
+"cor": "amarelo",
+"nome": "LED 3"
+},
+{
+"t": "led",
+"p": 5,
+"cor": "verde",
+"nome": "LED 4"
+},
+{
+"t": "led",
+"p": 6,
+"cor": "verde",
+"nome": "LED 5"
+}
+],
+"A19": [
+{
+"t": "pilha",
+"p": "A0"
+}
+],
+"A20": [
+{
+"t": "led",
+"p": 8,
+"cor": "vermelho"
+},
+{
+"t": "botao",
+"p": 2,
+"nome": "Reagir",
+"cor": "vermelho"
+},
+{
+"t": "buzzer",
+"p": 12
+}
+],
+"A21": [
+{
+"t": "botao",
+"p": 2,
+"nome": "Botão 1",
+"cor": "vermelho"
+},
+{
+"t": "botao",
+"p": 3,
+"nome": "Botão 2",
+"cor": "amarelo"
+},
+{
+"t": "botao",
+"p": 4,
+"nome": "Botão 3",
+"cor": "azul"
+},
+{
+"t": "led",
+"p": 8,
+"cor": "verde",
+"nome": "Abriu"
+},
+{
+"t": "led",
+"p": 9,
+"cor": "vermelho",
+"nome": "Trancado"
+},
+{
+"t": "buzzer",
+"p": 12
+}
+],
+"A22": [
+{
+"t": "botao",
+"p": 2,
+"nome": "Dó",
+"cor": "vermelho"
+},
+{
+"t": "botao",
+"p": 3,
+"nome": "Ré",
+"cor": "amarelo"
+},
+{
+"t": "botao",
+"p": 4,
+"nome": "Mi",
+"cor": "verde"
+},
+{
+"t": "botao",
+"p": 5,
+"nome": "Sol",
+"cor": "azul"
+},
+{
+"t": "botao",
+"p": 6,
+"nome": "Lá",
+"cor": "branco"
+},
+{
+"t": "buzzer",
+"p": 12
+}
+],
+"A23": [
+{
+"t": "obstaculo",
+"p": 2
+}
+],
+"A24": [
+{
+"t": "led",
+"p": 2,
+"cor": "vermelho",
+"nome": "LED 1"
+},
+{
+"t": "led",
+"p": 3,
+"cor": "amarelo",
+"nome": "LED 2"
+},
+{
+"t": "led",
+"p": 4,
+"cor": "verde",
+"nome": "LED 3"
+},
+{
+"t": "led",
+"p": 5,
+"cor": "azul",
+"nome": "LED 4"
+},
+{
+"t": "botao",
+"p": 6,
+"nome": "Botão 1",
+"cor": "vermelho"
+},
+{
+"t": "botao",
+"p": 7,
+"nome": "Botão 2",
+"cor": "amarelo"
+},
+{
+"t": "botao",
+"p": 8,
+"nome": "Botão 3",
+"cor": "verde"
+},
+{
+"t": "botao",
+"p": 9,
+"nome": "Botão 4",
+"cor": "azul"
+},
+{
+"t": "buzzer",
+"p": 12
+}
+],
+"A25": [
+{
+"t": "ldr",
+"p": "A0"
+},
+{
+"t": "led",
+"p": 8,
+"cor": "branco",
+"nome": "Lâmpada"
+}
+],
+"A26": [
+{
+"t": "lm35",
+"p": "A0"
+}
+],
+"A27": [
+{
+"t": "ntc",
+"p": "A0"
+}
+],
+"A28": [
+{
+"t": "dht",
+"p": 7
+}
+],
+"A29": [
+{
+"t": "hcsr04",
+"trig": 9,
+"echo": 10
+}
+],
+"A30": [
+{
+"t": "hcsr04",
+"trig": 9,
+"echo": 10
+},
+{
+"t": "buzzer",
+"p": 12
+}
+],
+"A31": [
+{
+"t": "pir",
+"p": 2
+},
+{
+"t": "led",
+"p": 8,
+"cor": "vermelho"
+},
+{
+"t": "buzzer",
+"p": 12
+}
+],
+"A32": [
+{
+"t": "solo",
+"p": "A0"
+},
+{
+"t": "led",
+"p": 8,
+"cor": "verde",
+"nome": "Tudo bem"
+},
+{
+"t": "led",
+"p": 9,
+"cor": "vermelho",
+"nome": "Com sede"
+}
+],
+"A33": [
+{
+"t": "sondas",
+"p": [
+"A0",
+"A1",
+"A2"
+]
+},
+{
+"t": "led",
+"p": 4,
+"cor": "vermelho",
+"nome": "Baixa"
+},
+{
+"t": "led",
+"p": 5,
+"cor": "amarelo",
+"nome": "Média"
+},
+{
+"t": "led",
+"p": 6,
+"cor": "verde",
+"nome": "Cheia"
+}
+],
+"A34": [
+{
+"t": "som",
+"p": 2
+},
+{
+"t": "led",
+"p": 8,
+"cor": "amarelo",
+"nome": "Luz"
+}
+],
+"A35": [
+{
+"t": "tcrt",
+"p": "A0"
+}
+],
+"A36": [
+{
+"t": "joystick",
+"x": "A0",
+"y": "A1",
+"sw": 2
+}
+],
+"A37": [
+{
+"t": "pot",
+"p": "A0",
+"nome": "Potenciômetro"
+}
+],
+"A38": [
+{
+"t": "rgb",
+"p": [
+9,
+10,
+11
+]
+},
+{
+"t": "ldr",
+"p": "A0",
+"colorimetro": true
+}
+],
+"A39": [
+{
+"t": "lcd",
+"rs": 12,
+"e": 11,
+"d": [
+5,
+4,
+3,
+2
+]
+}
+],
+"A40": [
+{
+"t": "lcd",
+"rs": 12,
+"e": 11,
+"d": [
+5,
+4,
+3,
+2
+]
+},
+{
+"t": "botao",
+"p": 7,
+"nome": "R$ 0,25",
+"cor": "vermelho"
+},
+{
+"t": "botao",
+"p": 8,
+"nome": "R$ 0,50",
+"cor": "amarelo"
+},
+{
+"t": "botao",
+"p": 9,
+"nome": "R$ 1,00",
+"cor": "verde"
+}
+],
+"A41": [
+{
+"t": "lcd",
+"rs": 12,
+"e": 11,
+"d": [
+5,
+4,
+3,
+2
+]
+},
+{
+"t": "botao",
+"p": 7,
+"nome": "Iniciar e pausar",
+"cor": "verde"
+},
+{
+"t": "botao",
+"p": 8,
+"nome": "Zerar",
+"cor": "vermelho"
+}
+],
+"A42": [
+{
+"t": "botao",
+"p": 7,
+"nome": "Depositar",
+"cor": "verde"
+}
+],
+"A43": [
+{
+"t": "hc595",
+"ds": 11,
+"sh": 13,
+"st": 10
+}
+],
+"A44": [
+{
+"t": "matriz",
+"din": 11,
+"clk": 13,
+"cs": 10
+}
+],
+"A45": [
+{
+"t": "teclado",
+"l": [
+9,
+8,
+7,
+6
+],
+"c": [
+5,
+4,
+3,
+2
+]
+}
+],
+"A46": [
+{
+"t": "ir",
+"p": 7
+},
+{
+"t": "led",
+"p": 8,
+"cor": "vermelho"
+}
+],
+"A47": [
+{
+"t": "rtc",
+"sda": "A4",
+"scl": "A5"
+}
+],
+"A48": [
+{
+"t": "ldr",
+"p": "A0"
+},
+{
+"t": "lm35",
+"p": "A1"
+}
+],
+"A49": [
+{
+"t": "servo",
+"p": 9,
+"nome": "Servo"
+}
+],
+"A50": [
+{
+"t": "servo",
+"p": 9,
+"nome": "Ombro",
+"fonte": true
+},
+{
+"t": "servo",
+"p": 10,
+"nome": "Cotovelo",
+"fonte": true
+},
+{
+"t": "pot",
+"p": "A0",
+"nome": "Mão: ombro"
+},
+{
+"t": "pot",
+"p": "A1",
+"nome": "Mão: cotovelo"
+}
+],
+"A51": [
+{
+"t": "servo",
+"p": 11,
+"nome": "Base"
+},
+{
+"t": "hcsr04",
+"trig": 7,
+"echo": 8,
+"radar": true
+}
+],
+"A52": [
+{
+"t": "servo",
+"p": 11,
+"nome": "Cancela"
+},
+{
+"t": "hcsr04",
+"trig": 7,
+"echo": 8
+},
+{
+"t": "led",
+"p": 4,
+"cor": "verde",
+"nome": "Livre"
+},
+{
+"t": "led",
+"p": 5,
+"cor": "vermelho",
+"nome": "Lotado"
+}
+],
+"A53": [
+{
+"t": "motor",
+"p": 9
+}
+],
+"A54": [
+{
+"t": "l298",
+"a": [
+4,
+5,
+3
+],
+"b": [
+7,
+8,
+6
+],
+"arena": "livre"
+}
+],
+"A55": [
+{
+"t": "passo",
+"p": [
+8,
+9,
+10,
+11
+]
+}
+],
+"A56": [
+{
+"t": "l298",
+"a": [
+4,
+5,
+3
+],
+"b": [
+7,
+8,
+6
+],
+"arena": "livre"
+}
+],
+"A57": [
+{
+"t": "l298",
+"a": [
+4,
+5,
+3
+],
+"b": [
+7,
+8,
+6
+],
+"arena": "obstaculos"
+},
+{
+"t": "servo",
+"p": 10,
+"nome": "Pescoço"
+},
+{
+"t": "hcsr04",
+"trig": 12,
+"echo": 13,
+"robo": true
+}
+],
+"A58": [
+{
+"t": "l298",
+"a": [
+4,
+5,
+3
+],
+"b": [
+7,
+8,
+6
+],
+"arena": "linha"
+},
+{
+"t": "tcrt",
+"p": "A0",
+"nome": "Sensor esquerdo",
+"lado": -1
+},
+{
+"t": "tcrt",
+"p": "A1",
+"nome": "Sensor direito",
+"lado": 1
+}
+],
+"A59": [
+{
+"t": "obstaculo",
+"p": 2,
+"moedas": true
+},
+{
+"t": "servo",
+"p": 9,
+"nome": "Desvio"
+}
+],
+"A60": [
+{
+"t": "solo",
+"p": "A0"
+},
+{
+"t": "lm35",
+"p": "A1"
+},
+{
+"t": "ldr",
+"p": "A2"
+},
+{
+"t": "rele",
+"p": 7
+},
+{
+"t": "led",
+"p": 9,
+"cor": "branco",
+"nome": "Luz da estufa"
+}
+],
+"A61": [
+{
+"t": "led",
+"p": 23,
+"cor": "azul"
+}
+],
+"A62": [],
+"A63": [
+{
+"t": "led",
+"p": 18,
+"cor": "azul"
+}
+],
+"A64": [
+{
+"t": "toque",
+"p": 4
+},
+{
+"t": "led",
+"p": 23,
+"cor": "verde"
+}
+],
+"A65": [
+{
+"t": "pot",
+"p": 34,
+"nome": "Potenciômetro"
+}
+],
+"A66": [
+{
+"t": "alto",
+"p": 25
+}
+],
+"A67": [
+{
+"t": "led",
+"p": 18,
+"cor": "vermelho",
+"nome": "LED 1"
+},
+{
+"t": "led",
+"p": 19,
+"cor": "verde",
+"nome": "LED 2"
+}
+],
+"A68": [
+{
+"t": "pot",
+"p": 34,
+"nome": "Potenciômetro"
+},
+{
+"t": "led",
+"p": 18,
+"cor": "amarelo"
+}
+],
+"A69": [],
+"A70": [
+{
+"t": "botao",
+"p": 27,
+"nome": "Depositar",
+"cor": "verde"
+}
+],
+"A71": [],
+"A72": [
+{
+"t": "botao",
+"p": 33,
+"nome": "Acordar",
+"cor": "vermelho"
+},
+{
+"t": "led",
+"p": 23,
+"cor": "verde"
+}
+],
+"A73": [],
+"A74": [],
+"A75": [],
+"A76": [],
+"A77": [],
+"A78": [
+{
+"t": "led",
+"p": 23,
+"cor": "branco",
+"nome": "Luz"
+}
+],
+"A79": [
+{
+"t": "led",
+"p": 18,
+"cor": "branco",
+"nome": "Luz"
+}
+],
+"A80": [
+{
+"t": "ldr",
+"p": 34
+}
+],
+"A81": [
+{
+"t": "pot",
+"p": 34,
+"nome": "Potenciômetro"
+}
+],
+"A82": [],
+"A83": [],
+"A84": [
+{
+"t": "pot",
+"p": 34,
+"nome": "Potenciômetro"
+}
+],
+"A85": [
+{
+"t": "botao",
+"p": 27,
+"nome": "Moeda de R$ 1",
+"cor": "amarelo",
+"sensor": true
+}
+],
+"A86": [
+{
+"t": "pot",
+"p": 34,
+"nome": "Potenciômetro"
+}
+],
+"A87": [
+{
+"t": "pot",
+"p": 34,
+"nome": "Potenciômetro"
+}
+],
+"A88": [
+{
+"t": "led",
+"p": 23,
+"cor": "vermelho"
+}
+],
+"A89": [
+{
+"t": "pot",
+"p": 34,
+"nome": "Potenciômetro"
+}
+],
+"A90": [
+{
+"t": "led",
+"p": 23,
+"cor": "azul"
+}
+],
+"A91": [
+{
+"t": "ldr",
+"p": 34
+}
+],
+"A92": [
+{
+"t": "ldr",
+"p": 34
+}
+],
+"A93": [],
+"A94": [
+{
+"t": "botao",
+"p": 27,
+"nome": "Travar",
+"cor": "vermelho"
+}
+],
+"A95": [
+{
+"t": "servo",
+"p": 18,
+"nome": "Servo",
+"fonte": true
+}
+],
+"A96": [
+{
+"t": "hcsr04",
+"trig": 5,
+"echo": 19,
+"divisor": true
+},
+{
+"t": "buzzer",
+"p": 18
+}
+],
+"A97": [
+{
+"t": "pir",
+"p": 27
+}
+],
+"A98": [
+{
+"t": "lm35",
+"p": 34
+}
+],
+"A99": [
+{
+"t": "obstaculo",
+"p": 27,
+"moedas": true,
+"brilho": 34
+}
+],
+"A100": [
+{
+"t": "botao",
+"p": 27,
+"nome": "Moeda de R$ 1",
+"cor": "amarelo",
+"sensor": true
+},
+{
+"t": "servo",
+"p": 18,
+"nome": "Tranca",
+"fonte": true
+},
+{
+"t": "led",
+"p": 23,
+"cor": "verde",
+"nome": "Aberto"
+}
+]
+}

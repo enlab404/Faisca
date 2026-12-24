@@ -1,0 +1,12 @@
+Olá!
+
+Alguém pediu para criar uma senha nova no Faísca. Se foi você, abra o link:
+
+<% @contas.each do |login, link| -%>
+Conta <%= login %>:
+<%= link %>
+
+<% end -%>
+O link vale por 1 hora e só funciona uma vez.
+
+Se não foi você, ignore esta mensagem. Sua senha continua a mesma.

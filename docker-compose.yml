@@ -1,0 +1,72 @@
+name: faisca
+
+services:
+  banco:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: faisca
+      POSTGRES_PASSWORD: ${SENHA_BANCO:-faisca_local}
+      POSTGRES_DB: faisca
+    ports: ["127.0.0.1:5450:5432"]
+    volumes: ["dados_banco:/var/lib/postgresql/data"]
+    networks: [interna]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U faisca"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Compila C++ de alunos: sem internet, sem privilégios e com limite de memória.
+  compilador:
+    build: ./compilador
+    restart: unless-stopped
+    networks: [cofre]
+    read_only: true
+    tmpfs: ["/tmp:exec,size=900m,mode=1777"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1536m
+    pids_limit: 256
+
+  api:
+    build: ./api
+    restart: unless-stopped
+    depends_on:
+      banco: { condition: service_healthy }
+      compilador: { condition: service_started }
+    environment:
+      RAILS_ENV: ${RAILS_ENV:-development}
+      DATABASE_URL: postgres://faisca:${SENHA_BANCO:-faisca_local}@banco:5432/faisca
+      COMPILADOR_URL: http://compilador:7070
+      CONTEUDO: /conteudo
+      SENHA_DEMO: ${SENHA_DEMO:-}   # contas de demonstração; o iniciar.sh sorteia uma no .env
+      SITE: ${SITE:-http://localhost:${PORTA:-4300}}   # endereço usado nos links dos e-mails
+      EMAIL_REMETENTE: ${EMAIL_REMETENTE:-}
+      SMTP_SERVIDOR: ${SMTP_SERVIDOR:-}   # vazio: os e-mails viram arquivos em api/tmp/emails
+      SMTP_PORTA: ${SMTP_PORTA:-587}
+      SMTP_USUARIO: ${SMTP_USUARIO:-}
+      SMTP_SENHA: ${SMTP_SENHA:-}
+    ports: ["127.0.0.1:3050:3000"]
+    volumes:
+      - ./api:/app
+      - ./conteudo:/conteudo:ro
+    networks: [interna, cofre]
+
+  web:
+    image: nginx:alpine
+    restart: unless-stopped
+    depends_on: [api]
+    ports: ["${ENDERECO:-127.0.0.1}:${PORTA:-4300}:80"]   # ENDERECO=0.0.0.0 abre para a rede local
+    volumes:
+      - ./web/dist/web/browser:/usr/share/nginx/html:ro
+      - ./web/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks: [interna]
+
+networks:
+  interna:
+  cofre:
+    internal: true   # nenhuma saída para a internet
+
+volumes:
+  dados_banco:

@@ -1,0 +1,5 @@
+/** Um oscilador por circuito: buzzer (onda quadrada) ou alto-falante do DAC. */
+export class Som { private ac?: AudioContext; private o?: OscillatorNode; private g?: GainNode; ligado = localStorage.getItem('faisca.mudo') !== '1';
+  prepara() { if (this.ac) { this.ac.resume(); return; } try { this.ac = new AudioContext(); this.g = this.ac.createGain(); this.g.gain.value = 0; this.g.connect(this.ac.destination); this.o = this.ac.createOscillator(); this.o.type = 'square'; this.o.connect(this.g); this.o.start(); } catch { this.ac = undefined; } }
+  toca(hz: number, seno = false) { if (!this.ac || !this.o || !this.g) return; const t = this.ac.currentTime; if (hz > 30 && hz < 18000 && this.ligado) { this.o.type = seno ? 'sine' : 'square'; this.o.frequency.setTargetAtTime(hz, t, 0.004); this.g.gain.setTargetAtTime(seno ? 0.12 : 0.035, t, 0.006); } else this.g.gain.setTargetAtTime(0, t, 0.008); }
+  alterna() { this.ligado = !this.ligado; localStorage.setItem('faisca.mudo', this.ligado ? '0' : '1'); if (!this.ligado) this.toca(0); return this.ligado; } fecha() { this.ac?.close(); this.ac = undefined; } }
